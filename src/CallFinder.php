@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace Kint;
 
+use LogicException;
+
 /**
  * @psalm-type PhpTokenArray = array{int, string, int}
  * @psalm-type PhpToken = string|PhpTokenArray
@@ -82,6 +84,7 @@ class CallFinder
         T_LOGICAL_AND => true,
         T_LOGICAL_OR => true,
         T_LOGICAL_XOR => true,
+        T_MATCH => true,
         T_MINUS_EQUAL => true,
         T_MOD_EQUAL => true,
         T_MUL_EQUAL => true,
@@ -133,24 +136,27 @@ class CallFinder
         ']' => true,
         '{' => true,
         '}' => true,
-        T_OBJECT_OPERATOR => true,
         T_DOUBLE_COLON => true,
         T_NS_SEPARATOR => true,
+        T_NULLSAFE_OBJECT_OPERATOR => true,
+        T_OBJECT_OPERATOR => true,
     ];
 
     private static array $classcalls = [
         T_DOUBLE_COLON => true,
+        T_NULLSAFE_OBJECT_OPERATOR => true,
         T_OBJECT_OPERATOR => true,
     ];
 
     private static array $namespace = [
+        T_NAME_FULLY_QUALIFIED => true,
+        T_NAME_QUALIFIED => true,
+        T_NAME_RELATIVE => true,
         T_STRING => true,
     ];
 
     /**
      * @psalm-param callable-string|(callable-array&list{class-string, non-empty-string}) $function
-     *
-     * @return array List of matching calls on the relevant line
      *
      * @psalm-return list<array{parameters: list<CallParameter>, modifiers: list<PhpToken>}>
      */
@@ -160,6 +166,7 @@ class CallFinder
             '(' => true,
             '[' => true,
             '{' => true,
+            T_ATTRIBUTE => true,
             T_CURLY_OPEN => true,
             T_DOLLAR_OPEN_CURLY_BRACES => true,
         ];
@@ -177,22 +184,12 @@ class CallFinder
         ];
         static $identifier = [
             T_DOUBLE_COLON => true,
-            T_STRING => true,
+            T_NAME_FULLY_QUALIFIED => true,
+            T_NAME_QUALIFIED => true,
+            T_NAME_RELATIVE => true,
             T_NS_SEPARATOR => true,
+            T_STRING => true,
         ];
-
-        if (KINT_PHP80) {
-            $up[T_ATTRIBUTE] = true;
-            self::$operator[T_MATCH] = true;
-            self::$strip[T_NULLSAFE_OBJECT_OPERATOR] = true;
-            self::$classcalls[T_NULLSAFE_OBJECT_OPERATOR] = true;
-            self::$namespace[T_NAME_FULLY_QUALIFIED] = true;
-            self::$namespace[T_NAME_QUALIFIED] = true;
-            self::$namespace[T_NAME_RELATIVE] = true;
-            $identifier[T_NAME_FULLY_QUALIFIED] = true;
-            $identifier[T_NAME_QUALIFIED] = true;
-            $identifier[T_NAME_RELATIVE] = true;
-        }
 
         if (!KINT_PHP84) {
             self::$operator[T_NEW] = true; // @codeCoverageIgnore
@@ -201,6 +198,11 @@ class CallFinder
         if (KINT_PHP85) {
             /** @psalm-suppress UndefinedConstant */
             self::$operator[T_PIPE] = true;
+        }
+
+        // If ext-tokenizer isn't enabled just skip this
+        if (!\function_exists('token_get_all')) {
+            return []; // @codeCoverageIgnore
         }
 
         /** @psalm-var list<PhpToken> */
@@ -256,7 +258,7 @@ class CallFinder
 
             // Check if it's a function call
             $nextReal = self::realTokenIndex($tokens, $index);
-            if ('(' !== ($tokens[$nextReal] ?? null)) {
+            if (!isset($nextReal, $tokens[$nextReal]) || '(' !== $tokens[$nextReal]) {
                 continue;
             }
 
@@ -345,24 +347,36 @@ class CallFinder
 
                     $shortparam[] = $token;
                 } elseif (T_START_HEREDOC === $token[0]) {
+                    /**
+                     * @psalm-var PhpTokenArray $token
+                     * Psalm #18682
+                     */
                     if (1 === $depth) {
                         $quote = \ltrim($token[1], " \t<")[0];
                         if ("'" !== $quote) {
                             $quote = '"';
                         }
-                        $shortparam[] = [T_START_HEREDOC, $quote];
+                        $shortparam[] = [T_START_HEREDOC, $quote, $token[2]];
                         $instring = true;
                     }
 
                     ++$depth;
                 } elseif (T_END_HEREDOC === $token[0]) {
+                    /**
+                     * @psalm-var PhpTokenArray $token
+                     * Psalm #18682
+                     */
                     --$depth;
 
                     if (1 === $depth) {
+                        if (null === $quote) {
+                            throw new LogicException('T_END_HEREDOC cannot come after T_START_HEREDOC');
+                        }
+
                         if ($realtokens) {
                             $shortparam[] = '...';
                         }
-                        $shortparam[] = [T_END_HEREDOC, $quote];
+                        $shortparam[] = [T_END_HEREDOC, $quote, $token[2]];
                     }
                 } elseif (1 === $depth) {
                     if (',' === $token[0]) {
@@ -486,20 +500,16 @@ class CallFinder
                 }
 
                 if (!$expression && 1 === \count($name)) {
-                    switch ($name[0][0]) {
-                        case T_CONSTANT_ENCAPSED_STRING:
-                        case T_LNUMBER:
-                        case T_DNUMBER:
-                            $literal = true;
-                            break;
-                        case T_STRING:
-                            switch (\strtolower($name[0][1])) {
-                                case 'null':
-                                case 'true':
-                                case 'false':
-                                    $literal = true;
-                            }
-                    }
+                    $literal = match ($name[0][0]) {
+                        T_CONSTANT_ENCAPSED_STRING,
+                        T_LNUMBER,
+                        T_DNUMBER => true,
+                        T_STRING => match (\strtolower($name[0][1])) {
+                            'null', 'true', 'false' => true,
+                            default => false,
+                        },
+                        default => false,
+                    };
 
                     $name = self::tokensToString($name);
                 } else {
@@ -566,6 +576,11 @@ class CallFinder
         return $function_calls;
     }
 
+    /**
+     * @psalm-param list<PhpToken> $tokens
+     *
+     * @psalm-capabilities read-globals
+     */
     private static function realTokenIndex(array $tokens, int $index): ?int
     {
         ++$index;
@@ -586,7 +601,9 @@ class CallFinder
      * occasionally add "..." to short parameter versions. If we simply check
      * for `$token[0]` then "..." will incorrectly match the "." operator.
      *
-     * @psalm-param PhpToken $token The token to check
+     * @psalm-param PhpToken $token
+     *
+     * @psalm-capabilities read-globals
      */
     private static function tokenIsOperator($token): bool
     {
@@ -594,13 +611,20 @@ class CallFinder
     }
 
     /**
-     * @psalm-param PhpToken $token The token to check
+     * @psalm-param PhpToken $token
+     *
+     * @psalm-capabilities read-globals
      */
     private static function tokenPreserveWhitespace($token): bool
     {
         return self::tokenIsOperator($token) || isset(self::$preserve_spaces[$token[0]]);
     }
 
+    /**
+     * @psalm-param list<PhpToken> $tokens
+     *
+     * @psalm-pure
+     */
     private static function tokensToString(array $tokens): string
     {
         $out = '';
@@ -616,6 +640,13 @@ class CallFinder
         return $out;
     }
 
+    /**
+     * @psalm-param list<PhpToken> $tokens
+     *
+     * @psalm-return list<PhpToken>
+     *
+     * @psalm-capabilities read-globals
+     */
     private static function tokensTrim(array $tokens): array
     {
         foreach ($tokens as $index => $token) {
@@ -639,7 +670,13 @@ class CallFinder
         return \array_reverse($tokens);
     }
 
-    /** @psalm-return list<PhpToken> */
+    /**
+     * @psalm-param list<PhpToken> $tokens
+     *
+     * @psalm-return list<PhpToken>
+     *
+     * @psalm-capabilities read-globals
+     */
     private static function tokensFormatted(array $tokens): array
     {
         $tokens = self::tokensTrim($tokens);
@@ -655,7 +692,7 @@ class CallFinder
 
         if (T_FUNCTION === $tokens[0][0] ||
             T_FN === $tokens[0][0] ||
-            (KINT_PHP80 && T_MATCH === $tokens[0][0])
+            T_MATCH === $tokens[0][0]
         ) {
             $ignorestrip = true;
         }
@@ -683,6 +720,10 @@ class CallFinder
                     continue;
                 }
 
+                /**
+                 * @psalm-var PhpToken $last
+                 * Psalm #18683
+                 */
                 if (!$ignorestrip && isset(self::$strip[$next[0]]) && !self::tokenPreserveWhitespace($last)) {
                     continue;
                 }
@@ -690,7 +731,7 @@ class CallFinder
                 $token[1] = ' ';
                 $space = true;
             } else {
-                if (KINT_PHP80 && null !== $last && T_ATTRIBUTE === $last[0]) {
+                if (null !== $last && T_ATTRIBUTE === $last[0]) {
                     $attribute = true;
                 }
 

@@ -34,6 +34,9 @@ interface PluginInterface
 {
     public function setParser(Parser $p): void;
 
+    /**
+     * @psalm-return string[]
+     */
     public function getTypes(): array;
 
     /**

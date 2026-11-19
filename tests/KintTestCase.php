@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace Kint\Test;
 
+use Error;
 use Kint\Kint;
 use Kint\Parser\ArrayLimitPlugin;
 use Kint\Parser\BlacklistPlugin;
@@ -45,6 +46,7 @@ use Kint\Renderer\TextRenderer;
 use Kint\Utils;
 use Kint\Value\Representation\ColorRepresentation;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * @coversNothing
@@ -78,6 +80,9 @@ class KintTestCase extends TestCase
     protected $classstrings_blacklist;
     protected $classmethods_show_access_path;
     protected $classmethods_show_constructor_path;
+
+    protected $error_handler_callables = [];
+    protected $caught_errors = [];
 
     protected function setUp(): void
     {
@@ -153,10 +158,45 @@ class KintTestCase extends TestCase
         ClassStringsPlugin::$blacklist = $this->classstrings_blacklist;
         ClassMethodsPlugin::$show_access_path = $this->classmethods_show_access_path;
         ClassMethodsPlugin::$show_constructor_path = $this->classmethods_show_constructor_path;
+
+        while (\array_pop($this->error_handler_callables)) {
+            \restore_error_handler();
+        }
+
+        $this->assertEmpty($this->caught_errors, 'Unhandled caught errors');
     }
 
-    public function assertLike(array $expected, string $actual, string $message = '')
+    public function assertLike(array $expected, string $actual, string $message = ''): void
     {
         self::assertThat($actual, new ContainsInOrderConstraint($expected), $message);
+    }
+
+    protected function catchErrors(int $expect_errno = E_ALL): void
+    {
+        $callable = function (int $errno, string $errstr) use ($expect_errno) {
+            return $this->catchErrorHandler($errno, $errstr, $expect_errno); // @codeCoverageIgnore
+        };
+
+        \set_error_handler($callable);
+        $this->error_handler_callables[] = $callable;
+    }
+
+    protected function consumeError(): Error
+    {
+        $error = \array_shift($this->caught_errors);
+        $this->assertInstanceOf(Error::class, $error, 'Expected error');
+
+        return $error;
+    }
+
+    private function catchErrorHandler(int $errno, string $errstr, int $expect_errno): bool
+    {
+        if ($errno & $expect_errno) {
+            $this->caught_errors[] = new Error($errstr, $errno);
+
+            return true;
+        }
+
+        throw new RuntimeException('Got unexpected error type '.$errno.' with error: '.$errstr, $errno, new Error($errstr, $errno));
     }
 }

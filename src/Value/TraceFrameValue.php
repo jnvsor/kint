@@ -141,11 +141,6 @@ class TraceFrameValue extends ArrayValue
             }
         }
 
-        /**
-         * @psalm-suppress DocblockTypeContradiction
-         * @psalm-suppress RedundantPropertyInitializationCheck
-         * Psalm bug #11124
-         */
         $this->args ??= [];
         $this->object ??= null;
     }

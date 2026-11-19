@@ -37,23 +37,8 @@ use SplFileInfo;
  */
 class SplFileInfoRepresentationTest extends KintTestCase
 {
-    protected int $uid;
-    protected int $gid;
     protected int $umask;
-    protected int $mtime;
-    protected string $mstring;
     protected $socket;
-
-    public function __construct(?string $name = null, array $data = [], $dataName = '')
-    {
-        parent::__construct($name, $data, $dataName);
-
-        $this->uid = \getmyuid();
-        $this->gid = \getmygid();
-        $this->mtime = \time();
-        $dt = DateTime::createFromFormat('U', (string) $this->mtime);
-        $this->mstring = $dt->format('M d H:i');
-    }
 
     protected function setUp(): void
     {
@@ -78,7 +63,7 @@ class SplFileInfoRepresentationTest extends KintTestCase
         \socket_bind($this->socket, __DIR__.'/testSocket');
 
         \touch(__DIR__.'/testFile', 1234567890);
-        \touch(__DIR__.'/testFileRecent', $this->mtime);
+        \touch(__DIR__.'/testFileRecent', self::getRecentTime());
         \touch(__DIR__.'/testPipe', 1234567890);
         \touch(__DIR__.'/testSocket', 1234567890);
         \touch(__DIR__, 1234567890);
@@ -108,92 +93,6 @@ class SplFileInfoRepresentationTest extends KintTestCase
 
         \socket_close($this->socket);
         \unlink(__DIR__.'/testSocket');
-    }
-
-    public function fileProvider()
-    {
-        return [
-            'file' => [
-                __DIR__.'/testFile',
-                '-rw-rw-rw- '.$this->uid.' '.$this->gid.' 0 Feb 13 2009 '.__DIR__.'/testFile',
-                'File (0B)',
-            ],
-            'fileRecent' => [
-                __DIR__.'/testFileRecent',
-                '-rw-rw-rw- '.$this->uid.' '.$this->gid.' 17 '.$this->mstring.' '.__DIR__.'/testFileRecent',
-                'File (17B)',
-            ],
-            'fileLinkRecent' => [
-                __DIR__.'/testFileLinkRecent',
-                'lrw-rw-rw- '.$this->uid.' '.$this->gid.' 17 '.$this->mstring.' '.__DIR__.'/testFileLinkRecent -> '.__DIR__.'/testFileRecent',
-                'File symlink (17B)',
-            ],
-            'fileLink' => [
-                __DIR__.'/testFileLink',
-                'lrw-rw-rw- '.$this->uid.' '.$this->gid.' 0 Feb 13 2009 '.__DIR__.'/testFileLink -> '.__DIR__.'/testFile',
-                'File symlink (0B)',
-            ],
-            'indirectFileLink' => [
-                __DIR__.'/testFileLink2',
-                'lrw-rw-rw- '.$this->uid.' '.$this->gid.' 0 Feb 13 2009 '.__DIR__.'/testFileLink2 -> '.__DIR__.'/testFileLink',
-                'File symlink (0B)',
-            ],
-            'linkedFile' => [
-                __DIR__.'/testDirLink/'.\basename(__DIR__).'/testFile',
-                '-rw-rw-rw- '.$this->uid.' '.$this->gid.' 0 Feb 13 2009 '.__DIR__.'/testFile',
-                'File (0B)',
-            ],
-            'dir' => [
-                __DIR__,
-                'drwxr-xr-x '.$this->uid.' '.$this->gid.' 4096 Feb 13 2009 '.__DIR__,
-                'Directory',
-            ],
-            'open_basedir' => [
-                '/usr',
-                '----------     /usr',
-                'Unknown file',
-            ],
-            'dirLink' => [
-                __DIR__.'/testDirLink',
-                'lrwxr-xr-x '.$this->uid.' '.$this->gid.' 4096 Feb 13 2009 '.__DIR__.'/testDirLink -> '.\dirname(__DIR__),
-                'Directory symlink',
-            ],
-            'dirLink2' => [
-                __DIR__.'/testDirLink2',
-                'lrwxr-xr-x '.$this->uid.' '.$this->gid.' 4096 Feb 13 2009 '.__DIR__.'/testDirLink2 -> '.__DIR__.'/testDirLink',
-                'Directory symlink',
-            ],
-            'linkedDir' => [
-                __DIR__.'/testDirLink/'.\basename(__DIR__),
-                'drwxr-xr-x '.$this->uid.' '.$this->gid.' 4096 Feb 13 2009 '.__DIR__,
-                'Directory',
-            ],
-            'pipe' => [
-                __DIR__.'/testPipe',
-                'prwxrwxrwx '.$this->uid.' '.$this->gid.' 0 Feb 13 2009 '.__DIR__.'/testPipe',
-                'Named pipe',
-            ],
-            'socket' => [
-                __DIR__.'/testSocket',
-                'srwxrwxrwx '.$this->uid.' '.$this->gid.' 0 Feb 13 2009 '.__DIR__.'/testSocket',
-                'Socket',
-            ],
-            '404' => [
-                __DIR__.'/nonexistant',
-                '----------     '.__DIR__.'/nonexistant',
-                'Unknown file',
-            ],
-            'empty' => [
-                '',
-                '----------     ',
-                'Unknown file',
-            ],
-            'garbage' => [
-                'asdffffff',
-                '----------     asdffffff',
-                'Unknown file',
-            ],
-        ];
     }
 
     /**
@@ -258,5 +157,101 @@ class SplFileInfoRepresentationTest extends KintTestCase
     {
         $r = new SplFileInfoRepresentation(new SplFileInfo(__DIR__.'/testFile'));
         $this->assertSame('splfileinfo', $r->getHint());
+    }
+
+    public static function fileProvider()
+    {
+        $uid = \getmyuid();
+        $gid = \getmygid();
+        $dt = DateTime::createFromFormat('U', (string) self::getRecentTime());
+        $mstring = $dt->format('M d H:i');
+
+        return [
+            'file' => [
+                __DIR__.'/testFile',
+                '-rw-rw-rw- '.$uid.' '.$gid.' 0 Feb 13 2009 '.__DIR__.'/testFile',
+                'File (0B)',
+            ],
+            'fileRecent' => [
+                __DIR__.'/testFileRecent',
+                '-rw-rw-rw- '.$uid.' '.$gid.' 17 '.$mstring.' '.__DIR__.'/testFileRecent',
+                'File (17B)',
+            ],
+            'fileLinkRecent' => [
+                __DIR__.'/testFileLinkRecent',
+                'lrw-rw-rw- '.$uid.' '.$gid.' 17 '.$mstring.' '.__DIR__.'/testFileLinkRecent -> '.__DIR__.'/testFileRecent',
+                'File symlink (17B)',
+            ],
+            'fileLink' => [
+                __DIR__.'/testFileLink',
+                'lrw-rw-rw- '.$uid.' '.$gid.' 0 Feb 13 2009 '.__DIR__.'/testFileLink -> '.__DIR__.'/testFile',
+                'File symlink (0B)',
+            ],
+            'indirectFileLink' => [
+                __DIR__.'/testFileLink2',
+                'lrw-rw-rw- '.$uid.' '.$gid.' 0 Feb 13 2009 '.__DIR__.'/testFileLink2 -> '.__DIR__.'/testFileLink',
+                'File symlink (0B)',
+            ],
+            'linkedFile' => [
+                __DIR__.'/testDirLink/'.\basename(__DIR__).'/testFile',
+                '-rw-rw-rw- '.$uid.' '.$gid.' 0 Feb 13 2009 '.__DIR__.'/testFile',
+                'File (0B)',
+            ],
+            'dir' => [
+                __DIR__,
+                'drwxr-xr-x '.$uid.' '.$gid.' 4096 Feb 13 2009 '.__DIR__,
+                'Directory',
+            ],
+            'open_basedir' => [
+                '/usr',
+                '----------     /usr',
+                'Unknown file',
+            ],
+            'dirLink' => [
+                __DIR__.'/testDirLink',
+                'lrwxr-xr-x '.$uid.' '.$gid.' 4096 Feb 13 2009 '.__DIR__.'/testDirLink -> '.\dirname(__DIR__),
+                'Directory symlink',
+            ],
+            'dirLink2' => [
+                __DIR__.'/testDirLink2',
+                'lrwxr-xr-x '.$uid.' '.$gid.' 4096 Feb 13 2009 '.__DIR__.'/testDirLink2 -> '.__DIR__.'/testDirLink',
+                'Directory symlink',
+            ],
+            'linkedDir' => [
+                __DIR__.'/testDirLink/'.\basename(__DIR__),
+                'drwxr-xr-x '.$uid.' '.$gid.' 4096 Feb 13 2009 '.__DIR__,
+                'Directory',
+            ],
+            'pipe' => [
+                __DIR__.'/testPipe',
+                'prwxrwxrwx '.$uid.' '.$gid.' 0 Feb 13 2009 '.__DIR__.'/testPipe',
+                'Named pipe',
+            ],
+            'socket' => [
+                __DIR__.'/testSocket',
+                'srwxrwxrwx '.$uid.' '.$gid.' 0 Feb 13 2009 '.__DIR__.'/testSocket',
+                'Socket',
+            ],
+            '404' => [
+                __DIR__.'/nonexistant',
+                '----------     '.__DIR__.'/nonexistant',
+                'Unknown file',
+            ],
+            'empty' => [
+                '',
+                '----------     ',
+                'Unknown file',
+            ],
+            'garbage' => [
+                'asdffffff',
+                '----------     asdffffff',
+                'Unknown file',
+            ],
+        ];
+    }
+
+    protected static function getRecentTime(): int
+    {
+        return \strtotime('-6 month +1 day noon');
     }
 }

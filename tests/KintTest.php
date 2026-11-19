@@ -43,7 +43,6 @@ use Kint\Test\Fixtures\TestClass;
 use Kint\Value\Context\BaseContext;
 use Kint\Value\FixedWidthValue;
 use Kint\Value\UninitializedValue;
-use PHPUnit\Framework\Error\Warning;
 use ReflectionClass;
 use ReflectionProperty;
 
@@ -246,21 +245,16 @@ class KintTest extends KintTestCase
 
         $k->setStatesFromStatics([]);
 
-        try {
-            $k->setStatesFromStatics($statics);
-        } catch (Warning $w) {
-            if (KINT_PHP833) {
-                $this->assertStringStartsWith('Plugin '.AbstractPlugin::class."@anonymous\0/", $w->getMessage());
-            } elseif (KINT_PHP80) {
-                $this->assertStringStartsWith('Plugin '.AbstractPlugin::class.'@anonymous ', $w->getMessage());
-            } else {
-                $this->assertStringStartsWith('Plugin class@anonymous ', $w->getMessage());
-            }
+        $this->catchErrors();
+        $k->setStatesFromStatics($statics);
+        $e = $this->consumeError();
+        $this->assertSame(E_USER_WARNING, $e->getCode());
 
-            return;
+        if (KINT_PHP833) {
+            $this->assertStringStartsWith('Plugin '.AbstractPlugin::class."@anonymous\0/", $e->getMessage());
+        } else {
+            $this->assertStringStartsWith('Plugin '.AbstractPlugin::class.'@anonymous ', $e->getMessage());
         }
-
-        $this->fail("Didn't get warning");
     }
 
     /**
@@ -280,7 +274,7 @@ class KintTest extends KintTestCase
         $r->expects($count = $this->exactly(2))
             ->method('setCallInfo')
             ->willReturnCallback(function ($param) use ($count, $ci1, $ci2) {
-                switch ($count->getInvocationCount()) {
+                switch ($count->numberOfInvocations()) {
                     case 1:
                         $this->assertSame($ci1, $param);
 

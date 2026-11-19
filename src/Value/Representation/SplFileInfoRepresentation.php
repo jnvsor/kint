@@ -145,8 +145,8 @@ class SplFileInfoRepresentation extends StringRepresentation
 
         $contents = \implode($flags).' '.$owner.' '.$group.' '.$size.' ';
 
-        if (null !== $mtime) {
-            if (\date('Y', $mtime) === \date('Y')) {
+        if (\is_int($mtime)) {
+            if ($mtime > \strtotime('-6 month')) {
                 $contents .= \date('M d H:i', $mtime);
             } else {
                 $contents .= \date('M d Y', $mtime);

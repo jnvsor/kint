@@ -32,7 +32,6 @@ use Kint\Value\Context\PropertyContext;
 use Kint\Value\InstanceValue;
 use Kint\Value\Representation\ContainerRepresentation;
 use mysqli;
-use Throwable;
 
 /**
  * Adds support for mysqli object parsing.
@@ -42,15 +41,13 @@ use Throwable;
  */
 class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
-    // These 'properties' are actually globals
     public const ALWAYS_READABLE = [
+        // These 'properties' are actually globals
         'client_version' => true,
         'connect_errno' => true,
         'connect_error' => true,
-    ];
 
-    // These are readable on empty mysqli objects, but not on failed connections
-    public const EMPTY_READABLE = [
+        // These are not (Somehow)
         'client_info' => true,
         'errno' => true,
         'error' => true,
@@ -83,8 +80,9 @@ class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
     }
 
     /**
-     * Before 8.1: Properties were nulls when cast to array
-     * After 8.1: Properties are readonly and uninitialized when cast to array (Aka missing).
+     * Parses a mysqli object into an AbstractValue.
+     *
+     * Properties are readonly and uninitialized when cast to array (Aka missing).
      */
     public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
     {
@@ -98,24 +96,7 @@ class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
             return $v;
         }
 
-        /**
-         * @psalm-var ?string $var->sqlstate
-         * @psalm-var ?string $var->client_info
-         * Psalm bug #4502
-         */
-        try {
-            $connected = \is_string(@$var->sqlstate);
-        } catch (Throwable $t) {
-            $connected = false;
-        }
-
-        try {
-            $empty = !$connected && \is_string(@$var->client_info);
-        } catch (Throwable $t) { // @codeCoverageIgnore
-            // Only possible in PHP 8.0. Before 8.0 there's no exception,
-            // after 8.1 there are no failed connection objects
-            $empty = false; // @codeCoverageIgnore
-        }
+        $connected = isset($var->sqlstate);
 
         $parser = $this->getParser();
 
@@ -131,34 +112,24 @@ class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
             }
 
             if (isset(self::CONNECTED_READABLE[$c->getName()])) {
-                $c->readonly = KINT_PHP81;
+                $c->readonly = true;
                 if (!$connected) {
-                    // No failed connections after PHP 8.1
-                    continue; // @codeCoverageIgnore
-                }
-            } elseif (isset(self::EMPTY_READABLE[$c->getName()])) {
-                $c->readonly = KINT_PHP81;
-                // No failed connections after PHP 8.1
-                if (!$connected && !$empty) { // @codeCoverageIgnore
-                    continue; // @codeCoverageIgnore
+                    // No failed connections after PHP 8.1, this must be an empty mysqli object
+                    continue;
                 }
             } elseif (!isset(self::ALWAYS_READABLE[$c->getName()])) {
+                // If someone subclassed \mysqli
                 continue; // @codeCoverageIgnore
             }
 
-            $c->readonly = KINT_PHP81;
+            $c->readonly = true;
 
             // Only handle unparsed properties
-            if ((KINT_PHP81 ? 'uninitialized' : 'null') !== $obj->getType()) {
+            if ('uninitialized' !== $obj->getType()) {
                 continue;
             }
 
             $param = $var->{$c->getName()};
-
-            // If it really was a null
-            if (!KINT_PHP81 && null === $param) {
-                continue; // @codeCoverageIgnore
-            }
 
             $new_contents[$key] = $parser->parse($param, $c);
         }
@@ -166,10 +137,7 @@ class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
         $new_contents = \array_values($new_contents);
 
         $v->setChildren($new_contents);
-
-        if ($new_contents) {
-            $v->replaceRepresentation(new ContainerRepresentation('Properties', $new_contents));
-        }
+        $v->replaceRepresentation(new ContainerRepresentation('Properties', $new_contents));
 
         return $v;
     }
