@@ -220,6 +220,7 @@ class RichRenderer extends AbstractRenderer
 
         $out .= '>';
 
+        $ap = null;
         if (self::$access_paths && $c->getDepth() > 0 && null !== ($ap = $c->getAccessPath())) {
             $out .= '<span class="kint-access-path-trigger" title="Show access path"></span>';
         }
@@ -238,7 +239,7 @@ class RichRenderer extends AbstractRenderer
 
         $out .= $contents;
 
-        if (!empty($ap)) {
+        if (null !== $ap) {
             $out .= '<div class="access-path">'.$this->escape($ap).'</div>';
         }
 
@@ -460,6 +461,11 @@ class RichRenderer extends AbstractRenderer
 
     /**
      * @psalm-param Encoding $encoding
+     *
+     * @psalm-taint-specialize
+     *
+     * @psalm-taint-escape html
+     * @psalm-taint-escape has_quotes
      */
     public function escape(string $string, $encoding = false): string
     {

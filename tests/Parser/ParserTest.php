@@ -59,7 +59,6 @@ use Kint\Value\ResourceValue;
 use Kint\Value\StringValue;
 use Kint\Value\UninitializedValue;
 use Kint\Value\VirtualValue;
-use PHPUnit\Framework\Error\Warning;
 use ReflectionClass;
 use ReflectionObject;
 use stdClass;
@@ -390,27 +389,15 @@ class ParserTest extends KintTestCase
 
         $this->assertCount(7, $props);
 
-        if (!KINT_PHP81) {
-            $props = [
-                'pub2' => $props[0],
-                'pro2' => $props[1],
-                'pri2' => $props[2],
-                'pro' => $props[3],
-                'pub' => $props[4],
-                'dynadded' => $props[5],
-                'pri' => $props[6],
-            ];
-        } else {
-            $props = [
-                'pub' => $props[0],
-                'pro' => $props[1],
-                'pri' => $props[2],
-                'pub2' => $props[3],
-                'pro2' => $props[4],
-                'pri2' => $props[5],
-                'dynadded' => $props[6],
-            ];
-        }
+        $props = [
+            'pub' => $props[0],
+            'pro' => $props[1],
+            'pri' => $props[2],
+            'pub2' => $props[3],
+            'pro2' => $props[4],
+            'pri2' => $props[5],
+            'dynadded' => $props[6],
+        ];
 
         $this->assertSame('pub', $props['pub']->getDisplayName());
         $this->assertSame('pub', $props['pub']->getContext()->getName());
@@ -479,7 +466,7 @@ class ParserTest extends KintTestCase
 
         $o = $p->parse($v, $b);
 
-        $uninit_g = $o->getChildren()[KINT_PHP81 ? 6 : 7];
+        $uninit_g = $o->getChildren()[6];
 
         $this->assertInstanceOf(UninitializedValue::class, $uninit_g);
         $this->assertSame('uninitialized', $uninit_g->getType());
@@ -541,15 +528,7 @@ class ParserTest extends KintTestCase
 
         $this->assertSame((\count($expected) - 5) * 2, $pluginCount);
 
-        // Different order before 8.1
-        if (KINT_PHP81) {
-            $expected = \array_values($expected);
-        } else {
-            $last = $expected['last'];
-            $c = $expected['c'];
-            unset($expected['c'], $expected['last']);
-            \array_unshift($expected, $c, $last);
-        }
+        $expected = \array_values($expected);
 
         $arraycast = (array) $v;
 
@@ -613,10 +592,6 @@ class ParserTest extends KintTestCase
      */
     public function testParseObjectReadonly()
     {
-        if (!KINT_PHP81) {
-            $this->markTestSkipped('Not testing readonly properties below PHP 8.1');
-        }
-
         $p = new Parser();
         $b = new BaseContext('Object');
         $b->access_path = '$v';
@@ -1558,15 +1533,11 @@ class ParserTest extends KintTestCase
         $o = @$p->parse($v, clone $b);
         $this->assertInstanceOf(AbstractValue::class, $o);
 
-        try {
-            $o = $p->parse($v, clone $b);
-        } catch (Warning $w) {
-            $this->assertStringEndsWith('message: begin', $w->getMessage());
-
-            return;
-        }
-
-        $this->fail("Didn't get warning");
+        $this->catchErrors();
+        $p->parse($v, clone $b);
+        $e = $this->consumeError();
+        $this->assertSame(E_USER_WARNING, $e->getCode());
+        $this->assertStringEndsWith('message: begin', $e->getMessage());
     }
 
     /**
@@ -1590,15 +1561,11 @@ class ParserTest extends KintTestCase
         $o = @$p->parse($v, clone $b);
         $this->assertInstanceOf(AbstractValue::class, $o);
 
-        try {
-            $p->parse($v, clone $b);
-        } catch (Warning $w) {
-            $this->assertStringEndsWith('message: complete', $w->getMessage());
-
-            return;
-        }
-
-        $this->fail("Didn't get warning");
+        $this->catchErrors();
+        $p->parse($v, clone $b);
+        $e = $this->consumeError();
+        $this->assertSame(E_USER_WARNING, $e->getCode());
+        $this->assertStringEndsWith('message: complete', $e->getMessage());
     }
 
     public function testPluginsExceptionCleansUpRecursionMarkers()
@@ -1615,14 +1582,15 @@ class ParserTest extends KintTestCase
                 if ($v->getContext()->getDepth()) {
                     throw new Exception();
                 }
+
+                return $v;
             }
         );
         $p->addPlugin($pl);
 
-        try {
-            $o = $p->parse($v, clone $b);
-        } catch (Exception $e) {
-        }
+        $this->catchErrors(E_USER_WARNING);
+        $o = $p->parse($v, clone $b);
+        $this->consumeError();
 
         $p->clearPlugins();
 
@@ -1635,10 +1603,8 @@ class ParserTest extends KintTestCase
 
         $p->addPlugin($pl);
 
-        try {
-            $o = $p->parse($v, clone $b);
-        } catch (Exception $e) {
-        }
+        $o = $p->parse($v, clone $b);
+        $this->consumeError();
 
         $p->clearPlugins();
 

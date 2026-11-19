@@ -34,6 +34,11 @@ use Kint\Value\Context\BaseContext;
 use Kint\Value\Representation\ContainerRepresentation;
 use Kint\Value\Representation\ValueRepresentation;
 
+/**
+ * @psalm-suppress MissingExtensionRequirement
+ * This is checked in getTriggers and people
+ * randomly calling this directly is out of scope
+ */
 class HtmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array
@@ -43,7 +48,8 @@ class HtmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 
     public function getTriggers(): int
     {
-        if (!KINT_PHP84) {
+        // Dom extension may not be installed
+        if (!\class_exists(HTMLDocument::class)) {
             return Parser::TRIGGER_NONE; // @codeCoverageIgnore
         }
 
@@ -52,7 +58,7 @@ class HtmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 
     public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
     {
-        if ('<!doctype html>' !== \strtolower((string) \substr($var, 0, 15))) {
+        if ('<!doctype html>' !== \strtolower(\substr($var, 0, 15))) {
             return $v;
         }
 

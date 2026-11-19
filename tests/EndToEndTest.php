@@ -29,6 +29,7 @@ namespace Kint\Test;
 
 use DOMDocument;
 use DOMXPath;
+use Error;
 use Kint\Kint;
 use Kint\Parser\Parser;
 use Kint\Parser\PluginInterface;
@@ -41,6 +42,7 @@ use Kint\Renderer\TextRenderer;
 use Kint\Test\Fixtures\TestClass;
 use Kint\Utils;
 use PHPUnit\Framework\AssertionFailedError;
+use RuntimeException;
 
 /**
  * @coversNothing
@@ -702,5 +704,61 @@ class EndToEndTest extends KintTestCase
         }
 
         $this->assertTrue($caught, 'Failed to mismatch');
+    }
+
+    /**
+     * @covers \Kint\Test\KintTestCase::tearDown
+     * @covers \Kint\Test\KintTestCase::catchErrors
+     */
+    public function testCatchErrors()
+    {
+        $error_handler_1 = \get_error_handler();
+        $this->catchErrors(E_ALL);
+        $error_handler_2 = \get_error_handler();
+        $this->catchErrors(E_USER_WARNING);
+        $error_handler_3 = \get_error_handler();
+
+        $this->assertNotSame($error_handler_1, $error_handler_2);
+        $this->assertNotSame($error_handler_1, $error_handler_3);
+        $this->assertNotSame($error_handler_2, $error_handler_3);
+    }
+
+    /**
+     * @covers \Kint\Test\KintTestCase::consumeError
+     * @covers \Kint\Test\KintTestCase::catchErrorHandler
+     */
+    public function testConsumeErrors()
+    {
+        $this->catchErrors(E_USER_WARNING | E_USER_NOTICE);
+
+        $error_message = 'test catch errors';
+        \trigger_error($error_message, E_USER_WARNING);
+        $notice_message = 'test catch notices';
+        \trigger_error($notice_message, E_USER_NOTICE);
+
+        try {
+            $deprecated_message = 'test catch deprecations';
+            \trigger_error($deprecated_message, E_USER_DEPRECATED);
+            $this->fail('catchErrors did not intercept error');
+        } catch (RuntimeException $e) {
+            $this->assertSame(
+                'Got unexpected error type '.E_USER_DEPRECATED.' with error: '.$deprecated_message,
+                $e->getMessage()
+            );
+            $this->assertSame(E_USER_DEPRECATED, $e->getCode());
+            $this->assertInstanceOf(Error::class, $e->getPrevious());
+            $this->assertSame($deprecated_message, $e->getPrevious()->getMessage());
+            $this->assertSame(E_USER_DEPRECATED, $e->getPrevious()->getCode());
+        }
+
+        $error = $this->consumeError();
+        $this->assertInstanceOf(Error::class, $error);
+        $this->assertSame($error_message, $error->getMessage());
+        $this->assertSame(E_USER_WARNING, $error->getCode());
+
+        $notice = $this->consumeError();
+        $this->assertInstanceOf(Error::class, $notice);
+        $this->assertSame($notice_message, $notice->getMessage());
+        $this->assertSame(E_USER_NOTICE, $notice->getCode());
     }
 }

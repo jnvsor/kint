@@ -51,6 +51,7 @@ abstract class AbstractPlugin implements PluginInterface
 
         $c = $v->getContext();
 
+        $ap = null;
         if (RichRenderer::$access_paths && $c->getDepth() > 0 && null !== ($ap = $c->getAccessPath())) {
             $header .= '<span class="kint-access-path-trigger" title="Show access path">&rlarr;</span>';
         }
@@ -98,7 +99,7 @@ abstract class AbstractPlugin implements PluginInterface
 
         $header .= $content;
 
-        if (!empty($ap)) {
+        if (null !== $ap) {
             $header .= '<div class="access-path">'.$this->renderer->escape($ap).'</div>';
         }
 

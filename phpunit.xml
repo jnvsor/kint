@@ -1,14 +1,16 @@
-<phpunit bootstrap="tests/bootstrap.php">
-  <filter>
-    <whitelist processUncoveredFilesFromWhitelist="true">
+<phpunit bootstrap="tests/bootstrap.php" displayDetailsOnAllIssues="true">
+  <coverage>
+    <report>
+      <html outputDirectory="/tmp/coverage" />
+    </report>
+  </coverage>
+  <source>
+    <include>
       <directory suffix=".php">src</directory>
       <file>init_helpers.php</file>
       <file>tests/KintTestCase.php</file>
-    </whitelist>
-  </filter>
-  <logging>
-    <log type="coverage-html" target="/tmp/coverage" />
-  </logging>
+    </include>
+  </source>
   <php>
     <ini name="display_errors" value="On" />
     <ini name="display_startup_errors" value="On" />

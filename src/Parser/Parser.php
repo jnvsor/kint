@@ -88,7 +88,11 @@ class Parser
     protected int $depth_limit = 0;
     protected array $array_ref_stack = [];
     protected array $object_hashes = [];
-    protected array $plugins = [];
+
+    /** @psalm-var array<string, list<PluginBeginInterface>> */
+    protected array $begin_plugins = [];
+    /** @psalm-var array<string, array<ParserTrigger, list<PluginCompleteInterface>>> */
+    protected array $complete_plugins = [];
 
     /**
      * @param int     $depth_limit Maximum depth to parse data
@@ -201,17 +205,24 @@ class Parser
 
         $p->setParser($this);
 
-        foreach ($types as $type) {
-            $this->plugins[$type] ??= [
-                self::TRIGGER_BEGIN => [],
-                self::TRIGGER_SUCCESS => [],
-                self::TRIGGER_RECURSION => [],
-                self::TRIGGER_DEPTH_LIMIT => [],
-            ];
+        if ($triggers & self::TRIGGER_BEGIN && $p instanceof PluginBeginInterface) {
+            foreach ($types as $type) {
+                $this->begin_plugins[$type][] = $p;
+            }
+        }
 
-            foreach ($this->plugins[$type] as $trigger => &$pool) {
-                if ($triggers & $trigger) {
-                    $pool[] = $p;
+        if ($triggers & self::TRIGGER_COMPLETE && $p instanceof PluginCompleteInterface) {
+            foreach ($types as $type) {
+                $this->complete_plugins[$type] ??= [
+                    self::TRIGGER_SUCCESS => [],
+                    self::TRIGGER_RECURSION => [],
+                    self::TRIGGER_DEPTH_LIMIT => [],
+                ];
+
+                foreach ($this->complete_plugins[$type] as $trigger => &$pool) {
+                    if ($triggers & $trigger) {
+                        $pool[] = $p;
+                    }
                 }
             }
         }
@@ -225,7 +236,8 @@ class Parser
             \trigger_error('Calling Kint\\Parser::clearPlugins from inside a parse is deprecated', E_USER_DEPRECATED); // @codeCoverageIgnore
         }
 
-        $this->plugins = [];
+        $this->begin_plugins = [];
+        $this->complete_plugins = [];
     }
 
     protected function noRecurseCall(): void
@@ -340,36 +352,6 @@ class Parser
         return $props;
     }
 
-    /**
-     * @codeCoverageIgnore
-     *
-     * @psalm-return ReflectionProperty[]
-     */
-    private function getPropsOrderedOld(ReflectionClass $r): array
-    {
-        $props = [];
-
-        foreach ($r->getProperties() as $prop) {
-            if ($prop->isStatic()) {
-                continue;
-            }
-
-            $props[] = $prop;
-        }
-
-        while ($r = $r->getParentClass()) {
-            foreach ($r->getProperties(ReflectionProperty::IS_PRIVATE) as $prop) {
-                if ($prop->isStatic()) {
-                    continue;
-                }
-
-                $props[] = $prop;
-            }
-        }
-
-        return $props;
-    }
-
     private function parseObject(object &$var, ContextInterface $c): AbstractValue
     {
         $hash = @\spl_object_hash($var);
@@ -413,20 +395,12 @@ class Parser
                 return $this->applyPluginsComplete($var, $object, self::TRIGGER_DEPTH_LIMIT);
             }
 
-            if (KINT_PHP81) {
-                $props = $this->getPropsOrdered($robj);
-            } else {
-                $props = $this->getPropsOrderedOld($robj); // @codeCoverageIgnore
-            }
+            $props = $this->getPropsOrdered($robj);
 
             $values = (array) $var;
             $properties = [];
 
             foreach ($props as $rprop) {
-                if (KINT_PHP81 === false) {
-                    $rprop->setAccessible(true); // @codeCoverageIgnore
-                }
-
                 $name = $rprop->getName();
 
                 // Casting object to array:
@@ -452,7 +426,7 @@ class Parser
                         ClassDeclaredContext::ACCESS_PUBLIC
                     );
 
-                    $child->readonly = KINT_PHP81 && $rprop->isReadOnly();
+                    $child->readonly = $rprop->isReadOnly();
 
                     if ($rprop->isProtected()) {
                         $child->access = ClassDeclaredContext::ACCESS_PROTECTED;
@@ -592,7 +566,7 @@ class Parser
      */
     private function applyPluginsBegin(&$var, ContextInterface $c, string $type): ?AbstractValue
     {
-        $plugins = $this->plugins[$type][self::TRIGGER_BEGIN] ?? [];
+        $plugins = $this->begin_plugins[$type] ?? [];
 
         foreach ($plugins as $plugin) {
             try {
@@ -613,11 +587,12 @@ class Parser
     /**
      * Applies plugins for a parsed AbstractValue.
      *
-     * @param mixed &$var The input variable
+     * @param mixed         &$var    The input variable
+     * @param ParserTrigger $trigger
      */
     private function applyPluginsComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
     {
-        $plugins = $this->plugins[$v->getType()][$trigger] ?? [];
+        $plugins = $this->complete_plugins[$v->getType()][$trigger] ?? [];
 
         foreach ($plugins as $plugin) {
             try {

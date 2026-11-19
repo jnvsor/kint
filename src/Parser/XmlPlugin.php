@@ -46,11 +46,29 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
      *
      * DOMDocument provides more information including the text between nodes,
      * however it's memory usage is very high and it takes longer to parse and
-     * render. Plus it's a pain to work with. So SimpleXML is the default.
+     * render. Plus it's a pain to work with. So SimpleXML is the default if it
+     * is available.
      *
-     * @psalm-var 'DOMDocument'|'SimpleXML'|'XMLDocument'
+     * @psalm-var null|'DOMDocument'|'SimpleXML'|'XMLDocument'
      */
-    public static string $parse_method = 'SimpleXML';
+    public static ?string $parse_method = null;
+
+    public function __construct(Parser $parser)
+    {
+        parent::__construct($parser);
+
+        if (null === self::$parse_method) {
+            if (\extension_loaded('libxml')) {
+                self::$parse_method = 'SimpleXML';
+            // @codeCoverageIgnoreStart
+            } elseif (\class_exists(XMLDocument::class)) {
+                self::$parse_method = 'XMLDocument';
+            } elseif (\class_exists(DOMDocument::class)) {
+                self::$parse_method = 'DOMDocument';
+            }
+            // @codeCoverageIgnoreEnd
+        }
+    }
 
     public function getTypes(): array
     {
@@ -59,6 +77,10 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 
     public function getTriggers(): int
     {
+        if (!\extension_loaded('libxml') && !\extension_loaded('dom')) {
+            return Parser::TRIGGER_NONE; // @codeCoverageIgnore
+        }
+
         return Parser::TRIGGER_SUCCESS;
     }
 
@@ -90,6 +112,10 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
     /** @psalm-suppress PossiblyUnusedMethod */
     protected function xmlToSimpleXML(string $var, ContextInterface $c): ?AbstractValue
     {
+        if (!\extension_loaded('libxml')) {
+            return null; // @codeCoverageIgnore
+        }
+
         $errors = \libxml_use_internal_errors(true);
         try {
             $xml = \simplexml_load_string($var);
@@ -123,6 +149,10 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
      */
     protected function xmlToDOMDocument(string $var, ContextInterface $c): ?AbstractValue
     {
+        if (!\class_exists(DOMDocument::class)) {
+            return null; // @codeCoverageIgnore
+        }
+
         try {
             $xml = new DOMDocument();
             $check = $xml->loadXML($var, LIBXML_NOWARNING | LIBXML_NOERROR);
@@ -152,7 +182,7 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
     /** @psalm-suppress PossiblyUnusedMethod */
     protected function xmlToXMLDocument(string $var, ContextInterface $c): ?AbstractValue
     {
-        if (!KINT_PHP84) {
+        if (!\class_exists(XMLDocument::class)) {
             return null; // @codeCoverageIgnore
         }
 
