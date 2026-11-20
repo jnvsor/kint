@@ -36,24 +36,15 @@ use Kint\Value\Context\ContextInterface;
 class StringValue extends AbstractValue
 {
     /** @psalm-readonly */
-    protected string $value;
-
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var Encoding
-     */
-    protected $encoding;
-
-    /** @psalm-readonly */
     protected int $length;
 
     /** @psalm-param Encoding $encoding */
-    public function __construct(ContextInterface $context, string $value, $encoding = false)
-    {
+    public function __construct(
+        ContextInterface $context,
+        protected readonly string $value,
+        protected readonly string|false $encoding = false,
+    ) {
         parent::__construct($context, 'string');
-        $this->value = $value;
-        $this->encoding = $encoding;
         $this->length = \strlen($value);
     }
 

@@ -29,11 +29,8 @@ namespace Kint\Parser;
 
 abstract class AbstractPlugin implements ConstructablePluginInterface
 {
-    private Parser $parser;
-
-    public function __construct(Parser $parser)
+    public function __construct(private Parser $parser)
     {
-        $this->parser = $parser;
     }
 
     public function setParser(Parser $p): void

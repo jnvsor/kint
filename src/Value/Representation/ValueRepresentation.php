@@ -31,13 +31,13 @@ use Kint\Value\AbstractValue;
 
 class ValueRepresentation extends AbstractRepresentation
 {
-    /** @psalm-readonly */
-    protected AbstractValue $value;
-
-    public function __construct(string $label, AbstractValue $value, ?string $name = null, bool $implicit_label = false)
-    {
+    public function __construct(
+        string $label,
+        protected readonly AbstractValue $value,
+        ?string $name = null,
+        bool $implicit_label = false,
+    ) {
         parent::__construct($label, $name, $implicit_label);
-        $this->value = $value;
     }
 
     public function getValue(): AbstractValue

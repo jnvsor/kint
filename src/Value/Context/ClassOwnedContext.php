@@ -31,14 +31,12 @@ use __PHP_Incomplete_Class;
 
 class ClassOwnedContext extends BaseContext
 {
-    /** @psalm-var class-string */
-    public string $owner_class;
-
     /** @psalm-param class-string $owner_class */
-    public function __construct(string $name, string $owner_class)
-    {
+    public function __construct(
+        string $name,
+        public string $owner_class,
+    ) {
         parent::__construct($name);
-        $this->owner_class = $owner_class;
     }
 
     public function getName(): string

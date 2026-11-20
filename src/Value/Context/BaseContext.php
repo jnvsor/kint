@@ -27,27 +27,15 @@ declare(strict_types=1);
 
 namespace Kint\Value\Context;
 
-use InvalidArgumentException;
-
-/**
- * @psalm-import-type ValueName from ContextInterface
- */
 class BaseContext implements ContextInterface
 {
-    /** @psalm-var ValueName */
-    public $name;
     public int $depth = 0;
     public bool $reference = false;
     public ?string $access_path = null;
 
     /** @psalm-param mixed $name */
-    public function __construct($name)
+    public function __construct(public string|int $name)
     {
-        if (!\is_string($name) && !\is_int($name)) {
-            throw new InvalidArgumentException('Context names must be string|int');
-        }
-
-        $this->name = $name;
     }
 
     public function getName()

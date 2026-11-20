@@ -37,9 +37,9 @@ class MicrotimePlugin extends AbstractPlugin
 {
     protected bool $useJs = false;
 
-    public function __construct(TextRenderer $r)
+    public function __construct(TextRenderer $renderer)
     {
-        parent::__construct($r);
+        parent::__construct($renderer);
 
         if ($this->renderer instanceof PlainRenderer) {
             $this->useJs = true;

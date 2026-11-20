@@ -31,21 +31,13 @@ use Kint\Value\Context\ContextInterface;
 
 class ArrayValue extends AbstractValue
 {
-    /** @psalm-readonly */
-    protected int $size;
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var AbstractValue[]
-     */
-    protected array $contents;
-
     /** @psalm-param AbstractValue[] $contents */
-    public function __construct(ContextInterface $context, int $size, array $contents)
-    {
+    public function __construct(
+        ContextInterface $context,
+        protected readonly int $size,
+        protected readonly array $contents,
+    ) {
         parent::__construct($context, 'array');
-        $this->size = $size;
-        $this->contents = $contents;
     }
 
     public function getSize(): int

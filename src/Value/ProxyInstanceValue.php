@@ -32,19 +32,15 @@ use Kint\Value\Representation\ValueRepresentation;
 
 class ProxyInstanceValue extends InstanceValue
 {
-    /** @psalm-readonly */
-    private AbstractValue $instance;
-
     /** @psalm-param class-string $classname */
     public function __construct(
         ContextInterface $context,
-        AbstractValue $instance,
+        private readonly AbstractValue $instance,
         string $classname,
         int $spl_object_id
     ) {
         parent::__construct($context, $classname, $spl_object_id);
 
-        $this->instance = $instance;
         $this->setChildren([$instance]);
         $this->addRepresentation(new ValueRepresentation('Instance', $instance, null, true));
     }

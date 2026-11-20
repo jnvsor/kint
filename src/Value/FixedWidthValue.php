@@ -27,40 +27,23 @@ declare(strict_types=1);
 
 namespace Kint\Value;
 
-use InvalidArgumentException;
 use Kint\Value\Context\ContextInterface;
 
-/**
- * @psalm-type FixedWidthType = null|boolean|integer|double
- */
 class FixedWidthValue extends AbstractValue
 {
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var FixedWidthType
-     */
-    protected $value;
-
-    /** @psalm-param FixedWidthType $value */
-    public function __construct(ContextInterface $context, $value)
-    {
+    public function __construct(
+        ContextInterface $context,
+        protected readonly bool|float|int|null $value,
+    ) {
         $type = \strtolower(\gettype($value));
 
-        if ('null' === $type || 'boolean' === $type || 'integer' === $type || 'double' === $type) {
-            parent::__construct($context, $type);
-            $this->value = $value;
-        } else {
-            throw new InvalidArgumentException('FixedWidthValue can only contain fixed width types, got '.$type);
-        }
+        parent::__construct($context, $type);
     }
 
     /**
      * @psalm-api
-     *
-     * @psalm-return FixedWidthType
      */
-    public function getValue()
+    public function getValue(): bool|float|int|null
     {
         return $this->value;
     }

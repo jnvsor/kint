@@ -33,14 +33,11 @@ use UnitEnum;
 
 class EnumValue extends InstanceValue
 {
-    /** @psalm-readonly */
-    protected UnitEnum $enumval;
-
-    public function __construct(ContextInterface $context, UnitEnum $enumval)
-    {
+    public function __construct(
+        ContextInterface $context,
+        protected readonly UnitEnum $enumval,
+    ) {
         parent::__construct($context, \get_class($enumval), \spl_object_id($enumval));
-
-        $this->enumval = $enumval;
     }
 
     public function getHint(): string

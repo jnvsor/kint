@@ -31,11 +31,8 @@ use PHPUnit\Framework\Constraint\Constraint;
 
 class ContainsInOrderConstraint extends Constraint
 {
-    protected $expected;
-
-    public function __construct(array $expected)
+    public function __construct(protected array $expected)
     {
-        $this->expected = $expected;
     }
 
     public function matches($other): bool

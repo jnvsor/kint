@@ -27,9 +27,9 @@ declare(strict_types=1);
 
 namespace Kint\Test\Value\Context;
 
-use InvalidArgumentException;
 use Kint\Test\KintTestCase;
 use Kint\Value\Context\BaseContext;
+use TypeError;
 
 /**
  * @coversNothing
@@ -44,7 +44,10 @@ class BaseContextTest extends KintTestCase
         $c = new BaseContext('name goes here');
         $this->assertSame('name goes here', $c->name);
 
-        $this->expectException(InvalidArgumentException::class);
+        $c = new BaseContext(12);
+        $this->assertSame(12, $c->name);
+
+        $this->expectException(TypeError::class);
         new BaseContext($c);
     }
 

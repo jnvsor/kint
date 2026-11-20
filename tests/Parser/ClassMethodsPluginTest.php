@@ -141,6 +141,7 @@ class ClassMethodsPluginTest extends KintTestCase
 
         $o = $p->parse($v, clone $b);
         $rep = $o->getRepresentation('static_methods');
+        $this->assertInstanceOf(ContainerRepresentation::class, $rep);
 
         $mix = \array_values($rep->getContents())[1];
 

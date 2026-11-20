@@ -30,19 +30,16 @@ namespace Kint\Value\Representation;
 abstract class AbstractRepresentation implements RepresentationInterface
 {
     /** @psalm-readonly */
-    protected string $label;
-    /** @psalm-readonly */
     protected string $name;
-    /** @psalm-readonly */
-    protected bool $implicit_label;
 
-    public function __construct(string $label, ?string $name = null, bool $implicit_label = false)
-    {
-        $this->label = $label;
+    public function __construct(
+        protected readonly string $label,
+        ?string $name = null,
+        protected readonly bool $implicit_label = false,
+    ) {
         /** @psalm-var string $name */
         $name = \preg_replace('/[^a-z0-9]+/', '_', \strtolower($name ?? $label));
         $this->name = $name;
-        $this->implicit_label = $implicit_label;
     }
 
     public function getLabel(): string

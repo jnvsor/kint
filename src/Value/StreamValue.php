@@ -33,21 +33,13 @@ use Kint\Value\Representation\ContainerRepresentation;
 
 class StreamValue extends ResourceValue
 {
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var AbstractValue[]
-     */
-    protected array $stream_meta;
-    /** @psalm-readonly */
-    protected ?string $uri;
-
     /** @psalm-param AbstractValue[] $stream_meta */
-    public function __construct(ContextInterface $context, array $stream_meta, ?string $uri)
-    {
+    public function __construct(
+        ContextInterface $context,
+        protected readonly array $stream_meta,
+        protected readonly ?string $uri,
+    ) {
         parent::__construct($context, 'stream');
-        $this->stream_meta = $stream_meta;
-        $this->uri = $uri;
 
         if ($stream_meta) {
             $this->addRepresentation(new ContainerRepresentation('Stream', $stream_meta, null, true));

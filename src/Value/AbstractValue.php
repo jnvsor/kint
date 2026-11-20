@@ -48,18 +48,14 @@ abstract class AbstractValue
     /** @psalm-var ValueFlags */
     public int $flags = self::FLAG_NONE;
 
-    /** @psalm-readonly */
-    protected ContextInterface $context;
-    /** @psalm-readonly string */
-    protected string $type;
-
     /** @psalm-var RepresentationInterface[] */
     protected array $representations = [];
 
-    public function __construct(ContextInterface $context, string $type)
-    {
-        $this->context = $context;
-        $this->type = $type;
+    public function __construct(
+        /** @psalm-readonly The context is cloned when value is cloned, but PHP 8.2 and 8.1 can't handle that */
+        protected ContextInterface $context,
+        protected readonly string $type,
+    ) {
     }
 
     public function __clone()

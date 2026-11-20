@@ -34,15 +34,13 @@ use Kint\Value\Representation\CallableDefinitionRepresentation;
 class MethodValue extends AbstractValue
 {
     /** @psalm-readonly */
-    protected DeclaredCallableBag $callable_bag;
-    /** @psalm-readonly */
     protected ?CallableDefinitionRepresentation $definition_rep;
 
-    public function __construct(MethodContext $c, DeclaredCallableBag $bag)
-    {
+    public function __construct(
+        MethodContext $c,
+        protected readonly DeclaredCallableBag $callable_bag,
+    ) {
         parent::__construct($c, 'method');
-
-        $this->callable_bag = $bag;
 
         if ($this->callable_bag->internal) {
             $this->definition_rep = null;
