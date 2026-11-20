@@ -48,18 +48,13 @@ abstract class AbstractValue
     /** @psalm-var ValueFlags */
     public int $flags = self::FLAG_NONE;
 
-    /** @psalm-readonly */
-    protected ContextInterface $context;
-    /** @psalm-readonly string */
-    protected string $type;
-
     /** @psalm-var RepresentationInterface[] */
     protected array $representations = [];
 
-    public function __construct(ContextInterface $context, string $type)
-    {
-        $this->context = $context;
-        $this->type = $type;
+    public function __construct(
+        protected readonly ContextInterface $context,
+        protected readonly string $type,
+    ) {
     }
 
     public function __clone()

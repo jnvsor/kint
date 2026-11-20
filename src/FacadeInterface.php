@@ -33,7 +33,7 @@ use Kint\Value\Context\ContextInterface;
 
 interface FacadeInterface
 {
-    public function __construct(Parser $p, RendererInterface $r);
+    public function __construct(Parser $parser, RendererInterface $renderer);
 
     public function setStatesFromStatics(array $statics): void;
 

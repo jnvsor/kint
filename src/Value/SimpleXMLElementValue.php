@@ -32,20 +32,16 @@ use SimpleXMLElement;
 
 class SimpleXMLElementValue extends InstanceValue
 {
-    /** @psalm-readonly */
-    protected ?string $text_content;
-
     /** @psalm-param list<SimpleXMLElementValue> $children */
     public function __construct(
         ContextInterface $context,
         SimpleXMLElement $element,
         array $children,
-        ?string $text_content
+        protected readonly ?string $text_content,
     ) {
         parent::__construct($context, \get_class($element), \spl_object_id($element));
 
         $this->children = $children;
-        $this->text_content = $text_content;
     }
 
     public function getHint(): string

@@ -32,11 +32,8 @@ use Kint\Value\AbstractValue;
 
 abstract class AbstractPlugin implements PluginInterface
 {
-    protected TextRenderer $renderer;
-
-    public function __construct(TextRenderer $r)
+    public function __construct(protected TextRenderer $renderer)
     {
-        $this->renderer = $r;
     }
 
     public function renderLockedHeader(AbstractValue $v, ?string $content = null): string

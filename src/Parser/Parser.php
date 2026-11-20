@@ -83,9 +83,6 @@ class Parser
     public const TRIGGER_LAZY = 1 << 4;
     public const TRIGGER_COMPLETE = self::TRIGGER_SUCCESS | self::TRIGGER_RECURSION | self::TRIGGER_DEPTH_LIMIT;
 
-    /** @psalm-var ?class-string */
-    protected ?string $caller_class;
-    protected int $depth_limit = 0;
     protected array $array_ref_stack = [];
     protected array $object_stack = [];
 
@@ -95,27 +92,27 @@ class Parser
     protected array $complete_plugins = [];
 
     /**
-     * @param int     $depth_limit Maximum depth to parse data
-     * @param ?string $caller      Caller class name
+     * @param int     $depth_limit  Maximum depth to parse data
+     * @param ?string $caller_class Caller class name
      *
-     * @psalm-param ?class-string $caller
+     * @psalm-param ?class-string $caller_class
      */
-    public function __construct(int $depth_limit = 0, ?string $caller = null)
-    {
-        $this->depth_limit = $depth_limit;
-        $this->caller_class = $caller;
+    public function __construct(
+        protected int $depth_limit = 0,
+        protected ?string $caller_class = null,
+    ) {
     }
 
     /**
      * Set the caller class.
      *
-     * @psalm-param ?class-string $caller
+     * @psalm-param ?class-string $caller_class
      */
-    public function setCallerClass(?string $caller = null): void
+    public function setCallerClass(?string $caller_class = null): void
     {
         $this->noRecurseCall();
 
-        $this->caller_class = $caller;
+        $this->caller_class = $caller_class;
     }
 
     /** @psalm-return ?class-string */
@@ -255,10 +252,7 @@ class Parser
         }
     }
 
-    /**
-     * @psalm-param null|bool|float|int &$var
-     */
-    private function parseFixedWidth(&$var, ContextInterface $c): AbstractValue
+    private function parseFixedWidth(bool|float|int|null &$var, ContextInterface $c): AbstractValue
     {
         $v = new FixedWidthValue($c, $var);
 

@@ -29,16 +29,12 @@ namespace Kint\Value;
 
 class MicrotimeValue extends AbstractValue
 {
-    /** @psalm-readonly */
-    protected AbstractValue $wrapped;
-
-    public function __construct(AbstractValue $old)
+    public function __construct(protected readonly AbstractValue $wrapped)
     {
-        $this->context = $old->context;
-        $this->type = $old->type;
-        $this->flags = $old->flags;
-        $this->representations = $old->representations;
-        $this->wrapped = $old;
+        $this->context = $wrapped->context;
+        $this->type = $wrapped->type;
+        $this->flags = $wrapped->flags;
+        $this->representations = $wrapped->representations;
     }
 
     public function getHint(): string

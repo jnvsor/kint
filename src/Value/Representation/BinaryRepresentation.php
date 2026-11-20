@@ -29,11 +29,10 @@ namespace Kint\Value\Representation;
 
 class BinaryRepresentation extends AbstractRepresentation
 {
-    /** @psalm-readonly */
-    protected string $value;
-
-    public function __construct(string $value, bool $implicit = false)
-    {
+    public function __construct(
+        protected readonly string $value,
+        bool $implicit = false,
+    ) {
         parent::__construct('Hex dump', 'binary', $implicit);
         $this->value = $value;
     }

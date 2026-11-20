@@ -173,13 +173,10 @@ class Kint implements FacadeInterface
         \Kint\Parser\XmlPlugin::class,
     ];
 
-    protected Parser $parser;
-    protected RendererInterface $renderer;
-
-    public function __construct(Parser $p, RendererInterface $r)
-    {
-        $this->parser = $p;
-        $this->renderer = $r;
+    public function __construct(
+        protected Parser $parser,
+        protected RendererInterface $renderer,
+    ) {
     }
 
     public function setParser(Parser $p): void

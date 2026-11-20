@@ -37,22 +37,17 @@ use Kint\Value\Context\ContextInterface;
  */
 class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
 {
-    protected array $types;
-    /** @psalm-var ParserTrigger */
-    protected int $triggers;
-    /** @psalm-var callable */
-    protected $callback;
     private ?Parser $parser = null;
 
     /**
      * @psalm-param ParserTrigger $triggers
      * @psalm-param callable $callback
      */
-    public function __construct(array $types, int $triggers, $callback)
-    {
-        $this->types = $types;
-        $this->triggers = $triggers;
-        $this->callback = $callback;
+    public function __construct(
+        protected array $types,
+        protected int $triggers,
+        protected $callback,
+    ) {
     }
 
     public function setParser(Parser $p): void

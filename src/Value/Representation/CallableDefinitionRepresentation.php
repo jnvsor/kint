@@ -31,31 +31,19 @@ use InvalidArgumentException;
 
 class CallableDefinitionRepresentation extends AbstractRepresentation
 {
-    /** @psalm-readonly */
-    protected string $filename;
-    /** @psalm-readonly */
-    protected int $line;
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var ?non-empty-string
-     */
-    protected ?string $docstring;
-
     /**
      * @psalm-param ?non-empty-string $docstring
      */
-    public function __construct(string $filename, int $line, ?string $docstring)
-    {
+    public function __construct(
+        protected readonly string $filename,
+        protected readonly int $line,
+        protected readonly ?string $docstring,
+    ) {
         if (null !== $docstring && !\preg_match('%^/\\*\\*.+\\*/$%s', $docstring)) {
             throw new InvalidArgumentException('Docstring is invalid');
         }
 
         parent::__construct('Callable definition', null, true);
-
-        $this->filename = $filename;
-        $this->line = $line;
-        $this->docstring = $docstring;
     }
 
     public function getHint(): string

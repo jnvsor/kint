@@ -39,20 +39,14 @@ class SourceRepresentation extends AbstractRepresentation
      * @psalm-var non-empty-array<string>
      */
     protected array $source;
-    /** @psalm-readonly */
-    protected string $filename;
-    /** @psalm-readonly */
-    protected int $line;
-    /** @psalm-readonly */
-    protected bool $showfilename;
 
-    public function __construct(string $filename, int $line, ?int $padding = self::DEFAULT_PADDING, bool $showfilename = false)
-    {
+    public function __construct(
+        protected readonly string $filename,
+        protected readonly int $line,
+        ?int $padding = self::DEFAULT_PADDING,
+        protected readonly bool $showfilename = false,
+    ) {
         parent::__construct('Source');
-
-        $this->filename = $filename;
-        $this->line = $line;
-        $this->showfilename = $showfilename;
 
         $padding ??= self::DEFAULT_PADDING;
 

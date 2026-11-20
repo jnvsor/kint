@@ -32,7 +32,7 @@ use Kint\Value\AbstractValue;
 
 interface PluginInterface
 {
-    public function __construct(TextRenderer $r);
+    public function __construct(TextRenderer $renderer);
 
     public function render(AbstractValue $v): ?string;
 }

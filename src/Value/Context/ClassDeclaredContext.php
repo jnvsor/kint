@@ -35,9 +35,6 @@ abstract class ClassDeclaredContext extends ClassOwnedContext
     public const ACCESS_PROTECTED = 2;
     public const ACCESS_PRIVATE = 3;
 
-    /** @psalm-var self::ACCESS_* */
-    public int $access;
-
     /** @psalm-var class-string */
     public ?string $proto_class = null;
 
@@ -45,10 +42,12 @@ abstract class ClassDeclaredContext extends ClassOwnedContext
      * @psalm-param class-string $owner_class
      * @psalm-param self::ACCESS_* $access
      */
-    public function __construct(string $name, string $owner_class, int $access)
-    {
+    public function __construct(
+        string $name,
+        string $owner_class,
+        public int $access,
+    ) {
         parent::__construct($name, $owner_class);
-        $this->access = $access;
     }
 
     abstract public function getModifiers(): string;

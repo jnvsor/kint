@@ -32,15 +32,6 @@ use Kint\Value\Context\ContextInterface;
 class InstanceValue extends AbstractValue
 {
     /**
-     * @psalm-readonly
-     *
-     * @psalm-var class-string
-     */
-    protected string $classname;
-    /** @psalm-readonly */
-    protected int $spl_object_id;
-
-    /**
      * The canonical children of this value, for text renderers.
      *
      * @psalm-var null|list<AbstractValue>
@@ -50,12 +41,10 @@ class InstanceValue extends AbstractValue
     /** @psalm-param class-string $classname */
     public function __construct(
         ContextInterface $context,
-        string $classname,
-        int $spl_object_id
+        protected readonly string $classname,
+        protected readonly int $spl_object_id,
     ) {
         parent::__construct($context, 'object');
-        $this->classname = $classname;
-        $this->spl_object_id = $spl_object_id;
     }
 
     /** @psalm-return class-string */

@@ -9,14 +9,12 @@ class Php81TestClass
 {
     final public const X = 'Y';
 
-    public readonly string $a;
     protected readonly string $b;
     private readonly string $c;
     public readonly array $d;
 
-    public function __construct(string $a)
+    public function __construct(public readonly string $a)
     {
-        $this->a = $a;
         $this->b = $a.$a;
         $this->c = $a.$a.$a;
         $d = [$this->a, [$this->b], [[$this->c]]];

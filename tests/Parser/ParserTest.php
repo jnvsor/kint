@@ -601,17 +601,17 @@ class ParserTest extends KintTestCase
 
         $val = \array_values($o->getChildren());
 
-        $this->assertSame('a', $val[0]->getDisplayName());
+        $this->assertSame('b', $val[0]->getDisplayName());
         $this->assertTrue($val[0]->getContext()->readonly);
-        $this->assertSame('b', $val[1]->getDisplayName());
+        $this->assertSame('c', $val[1]->getDisplayName());
         $this->assertTrue($val[1]->getContext()->readonly);
-        $this->assertSame('c', $val[2]->getDisplayName());
+        $this->assertSame('d', $val[2]->getDisplayName());
         $this->assertTrue($val[2]->getContext()->readonly);
-        $this->assertSame('d', $val[3]->getDisplayName());
+        $this->assertSame('a', $val[3]->getDisplayName());
         $this->assertTrue($val[3]->getContext()->readonly);
 
         // $v->d[0] === $v->a
-        $this->assertSame($val[3]->getContents()[0]->getValue(), $val[0]->getValue());
+        $this->assertSame($val[2]->getContents()[0]->getValue(), $val[3]->getValue());
     }
 
     /**

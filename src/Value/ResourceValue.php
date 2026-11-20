@@ -31,13 +31,11 @@ use Kint\Value\Context\ContextInterface;
 
 class ResourceValue extends AbstractValue
 {
-    /** @psalm-readonly */
-    protected string $resource_type;
-
-    public function __construct(ContextInterface $context, string $resource_type)
-    {
+    public function __construct(
+        ContextInterface $context,
+        protected readonly string $resource_type,
+    ) {
         parent::__construct($context, 'resource');
-        $this->resource_type = $resource_type;
     }
 
     public function getDisplayType(): string

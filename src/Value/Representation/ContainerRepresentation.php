@@ -32,22 +32,18 @@ use Kint\Value\AbstractValue;
 
 class ContainerRepresentation extends AbstractRepresentation
 {
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var non-empty-array<AbstractValue>
-     */
-    protected array $contents;
-
     /** @psalm-param non-empty-array<AbstractValue> $contents */
-    public function __construct(string $label, array $contents, ?string $name = null, bool $implicit_label = false)
-    {
+    public function __construct(
+        string $label,
+        protected readonly array $contents,
+        ?string $name = null,
+        bool $implicit_label = false,
+    ) {
         if ([] === $contents) {
             throw new InvalidArgumentException("ContainerRepresentation can't take empty list");
         }
 
         parent::__construct($label, $name, $implicit_label);
-        $this->contents = $contents;
     }
 
     /** @psalm-return non-empty-array<AbstractValue> */
