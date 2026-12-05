@@ -43,7 +43,7 @@ class BinaryPlugin extends AbstractPlugin implements PluginCompleteInterface
         return Parser::TRIGGER_SUCCESS;
     }
 
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if ($v instanceof StringValue && false === $v->getEncoding()) {
             $v->addRepresentation(new BinaryRepresentation($v->getValue(), true), 0);

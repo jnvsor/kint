@@ -28,16 +28,13 @@ declare(strict_types=1);
 namespace Kint\Value\Context;
 
 /**
- * Contexts represent the data that has to be found out about a zval _before_
+ * Contexts represent the data that has to be found out about a value _before_
  * passing it into the next parse depth. This includes the access path, whether
  * it's a reference or not, and OOP related stuff like visibility.
- *
- * @psalm-type ValueName = string|int
  */
 interface ContextInterface
 {
-    /** @psalm-return ValueName */
-    public function getName();
+    public function getName(): string|int;
 
     public function getDepth(): int;
 

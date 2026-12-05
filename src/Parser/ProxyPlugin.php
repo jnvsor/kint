@@ -40,13 +40,14 @@ class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
     private ?Parser $parser = null;
 
     /**
+     * @param callable $callback
+     *
      * @psalm-param ParserTrigger $triggers
-     * @psalm-param callable $callback
      */
     public function __construct(
         protected array $types,
         protected int $triggers,
-        protected $callback,
+        protected mixed $callback,
     ) {
     }
 
@@ -65,7 +66,7 @@ class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
         return $this->triggers;
     }
 
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue
     {
         return \call_user_func_array($this->callback, [
             &$var,
@@ -75,7 +76,7 @@ class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
         ]);
     }
 
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         return \call_user_func_array($this->callback, [
             &$var,

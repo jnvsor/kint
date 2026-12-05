@@ -73,21 +73,21 @@ class Kint implements FacadeInterface
      *
      * @psalm-var KintMode
      */
-    public static $enabled_mode = true;
+    public static string|int|bool $enabled_mode = true;
 
     /**
      * Default mode.
      *
      * @psalm-var KintMode
      */
-    public static $mode_default = self::MODE_RICH;
+    public static string|int|bool $mode_default = self::MODE_RICH;
 
     /**
      * Default mode in CLI with cli_detection on.
      *
      * @psalm-var KintMode
      */
-    public static $mode_default_cli = self::MODE_CLI;
+    public static string|int|bool $mode_default_cli = self::MODE_CLI;
 
     /**
      * @var bool enable detection when Kint is command line.
@@ -408,7 +408,7 @@ class Kint implements FacadeInterface
      *
      * @psalm-param list<non-empty-array> $trace
      *
-     * @return KintCallInfo Call info
+     * @psalm-return KintCallInfo Call info
      */
     public static function getCallInfo(array $aliases, array $trace, array $args): array
     {
@@ -527,12 +527,8 @@ class Kint implements FacadeInterface
      * Dumps some data.
      *
      * Functionally equivalent to Kint::dump(1) or Kint::dump(debug_backtrace())
-     *
-     * @psalm-param mixed ...$args
-     *
-     * @return int|string
      */
-    public static function dump(...$args)
+    public static function dump(mixed ...$args): int|string
     {
         if (false === static::$enabled_mode) {
             return 0;

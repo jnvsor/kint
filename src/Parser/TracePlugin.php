@@ -38,9 +38,6 @@ use Kint\Value\TraceFrameValue;
 use Kint\Value\TraceValue;
 use RuntimeException;
 
-/**
- * @psalm-import-type TraceFrame from TraceFrameValue
- */
 class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static array $blacklist = ['spl_autoload_call'];
@@ -56,7 +53,7 @@ class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
         return Parser::TRIGGER_SUCCESS;
     }
 
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if (!$v instanceof ArrayValue) {
             return $v;

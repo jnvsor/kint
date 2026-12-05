@@ -33,12 +33,11 @@ class BaseContext implements ContextInterface
     public bool $reference = false;
     public ?string $access_path = null;
 
-    /** @psalm-param mixed $name */
     public function __construct(public string|int $name)
     {
     }
 
-    public function getName()
+    public function getName(): string|int
     {
         return $this->name;
     }

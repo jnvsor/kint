@@ -37,11 +37,7 @@ use Kint\Value\Context\ArrayContext;
 use Kint\Value\Context\ClassDeclaredContext;
 use Kint\Value\Context\PropertyContext;
 use Kint\Value\InstanceValue;
-use Kint\Value\StringValue;
 
-/**
- * @psalm-import-type Encoding from StringValue
- */
 class TextRenderer extends AbstractRenderer
 {
     /**
@@ -332,14 +328,12 @@ class TextRenderer extends AbstractRenderer
     }
 
     /**
-     * @psalm-param Encoding $encoding
-     *
      * @psalm-taint-specialize
      *
      * @psalm-taint-escape html
      * @psalm-taint-escape has_quotes
      */
-    public function escape(string $string, $encoding = false): string
+    public function escape(string $string, string|false $encoding = false): string
     {
         return $string;
     }

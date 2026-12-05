@@ -38,12 +38,8 @@ class CallFinderTest extends KintTestCase
      * @dataProvider sourceProvider
      *
      * @covers \Kint\CallFinder
-     *
-     * @param string $source
-     * @param int    $line
-     * @param string $function
      */
-    public function testGetFunctionCalls($source, $line, $function, array $result)
+    public function testGetFunctionCalls(string $source, int $line, string|array $function, array $result)
     {
         $output = CallFinder::getFunctionCalls($source, $line, $function);
 

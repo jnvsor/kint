@@ -67,12 +67,11 @@ class ClassMethodsPlugin extends AbstractPlugin implements PluginCompleteInterfa
     /**
      * @psalm-template T of AbstractValue
      *
-     * @psalm-param mixed $var
      * @psalm-param T $v
      *
      * @psalm-return T
      */
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if (!$v instanceof InstanceValue) {
             return $v;

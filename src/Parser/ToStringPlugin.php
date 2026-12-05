@@ -52,7 +52,7 @@ class ToStringPlugin extends AbstractPlugin implements PluginCompleteInterface
         return Parser::TRIGGER_SUCCESS;
     }
 
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if (!$var instanceof Stringable) {
             return $v;

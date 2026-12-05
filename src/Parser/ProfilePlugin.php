@@ -54,7 +54,7 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
         return Parser::TRIGGER_BEGIN | Parser::TRIGGER_COMPLETE | Parser::TRIGGER_LAZY;
     }
 
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue
     {
         if (0 === $c->getDepth()) {
             $this->instance_counts = [];
@@ -88,7 +88,7 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
         return null;
     }
 
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if ($v instanceof InstanceValue) {
             --$this->instance_count_stack[$v->getSplObjectId()];

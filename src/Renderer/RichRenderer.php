@@ -42,9 +42,6 @@ use Kint\Value\Representation\StringRepresentation;
 use Kint\Value\Representation\ValueRepresentation;
 use Kint\Value\StringValue;
 
-/**
- * @psalm-import-type Encoding from StringValue
- */
 class RichRenderer extends AbstractRenderer
 {
     use AssetRendererTrait;
@@ -460,14 +457,12 @@ class RichRenderer extends AbstractRenderer
     }
 
     /**
-     * @psalm-param Encoding $encoding
-     *
      * @psalm-taint-specialize
      *
      * @psalm-taint-escape html
      * @psalm-taint-escape has_quotes
      */
-    public function escape(string $string, $encoding = false): string
+    public function escape(string $string, string|false $encoding = false): string
     {
         if (false === $encoding) {
             $encoding = Utils::detectEncoding($string);

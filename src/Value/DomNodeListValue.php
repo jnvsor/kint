@@ -35,10 +35,7 @@ class DomNodeListValue extends InstanceValue
 {
     protected int $length;
 
-    /**
-     * @psalm-param DOMNodeList|NodeList $node
-     */
-    public function __construct(ContextInterface $context, object $node)
+    public function __construct(ContextInterface $context, DOMNodeList|NodeList $node)
     {
         parent::__construct($context, \get_class($node), \spl_object_id($node));
 

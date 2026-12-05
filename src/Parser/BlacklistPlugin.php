@@ -62,7 +62,7 @@ class BlacklistPlugin extends AbstractPlugin implements PluginBeginInterface
         return Parser::TRIGGER_BEGIN;
     }
 
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue
     {
         foreach (self::$blacklist as $class) {
             if ($var instanceof $class) {
@@ -83,10 +83,7 @@ class BlacklistPlugin extends AbstractPlugin implements PluginBeginInterface
         return null;
     }
 
-    /**
-     * @param object &$var
-     */
-    protected function blacklistValue(&$var, ContextInterface $c): InstanceValue
+    protected function blacklistValue(object &$var, ContextInterface $c): InstanceValue
     {
         $object = new InstanceValue($c, \get_class($var), \spl_object_id($var));
         $object->flags |= AbstractValue::FLAG_BLACKLIST;

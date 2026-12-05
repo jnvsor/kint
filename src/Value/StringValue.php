@@ -30,15 +30,11 @@ namespace Kint\Value;
 use DomainException;
 use Kint\Value\Context\ContextInterface;
 
-/**
- * @psalm-type Encoding = string|false
- */
 class StringValue extends AbstractValue
 {
     /** @psalm-readonly */
     protected int $length;
 
-    /** @psalm-param Encoding $encoding */
     public function __construct(
         ContextInterface $context,
         protected readonly string $value,
@@ -75,8 +71,7 @@ class StringValue extends AbstractValue
         return $this->length;
     }
 
-    /** @psalm-return Encoding */
-    public function getEncoding()
+    public function getEncoding(): string|false
     {
         return $this->encoding;
     }

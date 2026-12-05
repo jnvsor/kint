@@ -31,12 +31,8 @@ use Kint\Renderer\CliRenderer;
 if (!\function_exists('d')) {
     /**
      * Alias of Kint::dump().
-     *
-     * @psalm-param mixed ...$args
-     *
-     * @return int|string
      */
-    function d(...$args)
+    function d(mixed ...$args): int|string
     {
         return Kint::dump(...$args);
     }
@@ -52,12 +48,8 @@ if (!\function_exists('s')) {
      * with some minor visibility enhancements added.
      *
      * If run in CLI colors are disabled
-     *
-     * @psalm-param mixed ...$args
-     *
-     * @return int|string
      */
-    function s(...$args)
+    function s(mixed ...$args): int|string
     {
         if (false === Kint::$enabled_mode) {
             return 0;

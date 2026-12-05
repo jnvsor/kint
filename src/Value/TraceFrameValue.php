@@ -54,10 +54,8 @@ class TraceFrameValue extends ArrayValue
 
     /**
      * @psalm-readonly
-     *
-     * @psalm-var null|FunctionValue|MethodValue
      */
-    protected $callable;
+    protected FunctionValue|MethodValue|null $callable;
 
     /**
      * @psalm-readonly
@@ -72,7 +70,7 @@ class TraceFrameValue extends ArrayValue
     /**
      * @psalm-param TraceFrame $raw_frame
      */
-    public function __construct(ArrayValue $old, $raw_frame)
+    public function __construct(ArrayValue $old, array $raw_frame)
     {
         parent::__construct($old->getContext(), $old->getSize(), $old->getContents());
 

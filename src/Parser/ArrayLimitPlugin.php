@@ -77,7 +77,7 @@ class ArrayLimitPlugin extends AbstractPlugin implements PluginBeginInterface
         return Parser::TRIGGER_BEGIN;
     }
 
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue
     {
         $parser = $this->getParser();
         $pdepth = $parser->getDepthLimit();

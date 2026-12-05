@@ -73,7 +73,7 @@ class SimpleXMLElementPlugin extends AbstractPlugin implements PluginBeginInterf
         return Parser::TRIGGER_BEGIN;
     }
 
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue
     {
         if (!$var instanceof SimpleXMLElement) {
             return null;

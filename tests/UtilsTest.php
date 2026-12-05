@@ -76,11 +76,8 @@ class UtilsTest extends KintTestCase
      * @covers \Kint\Utils::getHumanReadableBytes
      *
      * @dataProvider humanReadableBytesProvider
-     *
-     * @param int   $input
-     * @param array $expect
      */
-    public function testGetHumanReadableBytes($input, $expect)
+    public function testGetHumanReadableBytes(int $input, array $expect)
     {
         $this->assertSame($expect, Utils::getHumanReadableBytes($input));
     }
@@ -89,11 +86,8 @@ class UtilsTest extends KintTestCase
      * @covers \Kint\Utils::isSequential
      *
      * @dataProvider arrayProvider
-     *
-     * @param array $input
-     * @param bool  $seq
      */
-    public function testIsSequential($input, $seq)
+    public function testIsSequential(array $input, bool $seq)
     {
         $this->assertSame($seq, Utils::isSequential($input));
     }
@@ -102,12 +96,8 @@ class UtilsTest extends KintTestCase
      * @covers \Kint\Utils::isAssoc
      *
      * @dataProvider arrayProvider
-     *
-     * @param array $input
-     * @param bool  $_
-     * @param bool  $assoc
      */
-    public function testIsAssoc($input, $_, $assoc)
+    public function testIsAssoc(array $input, bool $_, bool $assoc)
     {
         $this->assertSame($assoc, Utils::isAssoc($input));
 
@@ -170,10 +160,8 @@ class UtilsTest extends KintTestCase
      * @dataProvider traceProvider
      *
      * @covers \Kint\Utils::isTrace
-     *
-     * @param bool $expected
      */
-    public function testIsTrace(array $trace, $expected)
+    public function testIsTrace(array $trace, bool $expected)
     {
         $this->assertSame($expected, Utils::isTrace($trace));
     }
@@ -182,10 +170,8 @@ class UtilsTest extends KintTestCase
      * @dataProvider frameProvider
      *
      * @covers \Kint\Utils::traceFrameIsListed
-     *
-     * @param bool $expected
      */
-    public function testTraceFrameIsListed(array $frame, array $matches, $expected)
+    public function testTraceFrameIsListed(array $frame, array $matches, bool $expected)
     {
         $this->assertSame($expected, Utils::traceFrameIsListed($frame, $matches));
     }
@@ -224,12 +210,8 @@ class UtilsTest extends KintTestCase
      * @dataProvider truncateStringProvider
      *
      * @covers \Kint\Utils::truncateString
-     *
-     * @param string $input
-     * @param string $expect
-     * @param int    $length
      */
-    public function testTruncateString($input, $expect, $length)
+    public function testTruncateString(string $input, string $expect, int $length)
     {
         $this->assertSame($expect, Utils::truncateString($input, $length));
     }
@@ -275,7 +257,7 @@ class UtilsTest extends KintTestCase
      *
      * @covers \Kint\Utils::detectEncoding
      */
-    public function testDetectEncoding(string $string, $expected, array $encodings, array $legacy)
+    public function testDetectEncoding(string $string, string|false $expected, array $encodings, array $legacy)
     {
         Utils::$char_encodings = $encodings;
         Utils::$legacy_encodings = $legacy;
@@ -344,7 +326,7 @@ class UtilsTest extends KintTestCase
      *
      * @covers \Kint\Utils::strlen
      */
-    public function testStrlen(string $string, $encoding, array $encodings, array $legacy)
+    public function testStrlen(string $string, string|false $encoding, array $encodings, array $legacy)
     {
         Utils::$char_encodings = $encodings;
         Utils::$legacy_encodings = $legacy;
@@ -363,7 +345,7 @@ class UtilsTest extends KintTestCase
      *
      * @covers \Kint\Utils::substr
      */
-    public function testSubstr(string $string, $encoding, array $encodings, array $legacy)
+    public function testSubstr(string $string, string|false $encoding, array $encodings, array $legacy)
     {
         Utils::$char_encodings = $encodings;
         Utils::$legacy_encodings = $legacy;

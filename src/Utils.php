@@ -27,13 +27,11 @@ declare(strict_types=1);
 
 namespace Kint;
 
-use Kint\Value\StringValue;
 use Kint\Value\TraceFrameValue;
 
 /**
  * A collection of utility methods. Should all be static methods with no dependencies.
  *
- * @psalm-import-type Encoding from StringValue
  * @psalm-import-type TraceFrame from TraceFrameValue
  */
 final class Utils
@@ -131,7 +129,7 @@ final class Utils
     /**
      * Turns a byte value into a human-readable representation.
      *
-     * @param int $value Amount of bytes
+     * @param int $value Number of bytes
      *
      * @return array Human readable value and unit
      *
@@ -311,11 +309,12 @@ final class Utils
         return (string) \strtok($input, "\0"); // @codeCoverageIgnore
     }
 
-    /**
-     * @psalm-param Encoding $encoding
-     */
-    public static function truncateString(string $input, int $length = PHP_INT_MAX, string $end = '...', $encoding = false): string
-    {
+    public static function truncateString(
+        string $input,
+        int $length = PHP_INT_MAX,
+        string $end = '...',
+        string|false $encoding = false,
+    ): string {
         $endlength = self::strlen($end);
 
         if ($endlength >= $length) {
@@ -330,10 +329,7 @@ final class Utils
         return $input;
     }
 
-    /**
-     * @psalm-return Encoding
-     */
-    public static function detectEncoding(string $string)
+    public static function detectEncoding(string $string): string|false
     {
         if (\function_exists('mb_detect_encoding')) {
             $ret = \mb_detect_encoding($string, self::$char_encodings, true);
@@ -369,11 +365,10 @@ final class Utils
         return false;
     }
 
-    /**
-     * @psalm-param Encoding $encoding
-     */
-    public static function strlen(string $string, $encoding = false): int
-    {
+    public static function strlen(
+        string $string,
+        string|false $encoding = false,
+    ): int {
         if (\function_exists('mb_strlen')) {
             if (false === $encoding) {
                 $encoding = self::detectEncoding($string);
@@ -387,11 +382,12 @@ final class Utils
         return \strlen($string);
     }
 
-    /**
-     * @psalm-param Encoding $encoding
-     */
-    public static function substr(string $string, int $start, ?int $length = null, $encoding = false): string
-    {
+    public static function substr(
+        string $string,
+        int $start,
+        ?int $length = null,
+        string|false $encoding = false,
+    ): string {
         if (\function_exists('mb_substr')) {
             if (false === $encoding) {
                 $encoding = self::detectEncoding($string);

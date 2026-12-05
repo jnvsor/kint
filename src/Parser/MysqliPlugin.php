@@ -84,7 +84,7 @@ class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
      *
      * Properties are readonly and uninitialized when cast to array (Aka missing).
      */
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if (!$var instanceof mysqli || !$v instanceof InstanceValue) {
             return $v;

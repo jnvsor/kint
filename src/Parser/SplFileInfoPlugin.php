@@ -46,7 +46,7 @@ class SplFileInfoPlugin extends AbstractPlugin implements PluginCompleteInterfac
         return Parser::TRIGGER_SUCCESS;
     }
 
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         // SplFileObject throws exceptions in normal use in places SplFileInfo doesn't
         if (!$var instanceof SplFileInfo || $var instanceof SplFileObject) {

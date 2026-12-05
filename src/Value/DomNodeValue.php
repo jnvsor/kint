@@ -33,10 +33,7 @@ use Kint\Value\Context\ContextInterface;
 
 class DomNodeValue extends InstanceValue
 {
-    /**
-     * @psalm-param DOMNode|Node $node
-     */
-    public function __construct(ContextInterface $context, object $node)
+    public function __construct(ContextInterface $context, DOMNode|Node $node)
     {
         parent::__construct($context, \get_class($node), \spl_object_id($node));
     }

@@ -92,9 +92,6 @@ class Parser
     protected array $complete_plugins = [];
 
     /**
-     * @param int     $depth_limit  Maximum depth to parse data
-     * @param ?string $caller_class Caller class name
-     *
      * @psalm-param ?class-string $caller_class
      */
     public function __construct(
@@ -139,11 +136,9 @@ class Parser
     }
 
     /**
-     * Parses a variable into a Kint object structure.
-     *
-     * @param mixed &$var The input variable
+     * Parses a variable into a Kint value structure.
      */
-    public function parse(&$var, ContextInterface $c): AbstractValue
+    public function parse(mixed &$var, ContextInterface $c): AbstractValue
     {
         $type = \strtolower(\gettype($var));
 
@@ -512,9 +507,9 @@ class Parser
     }
 
     /**
-     * @psalm-param resource $var
+     * @param resource $var
      */
-    private function parseResource(&$var, ContextInterface $c): AbstractValue
+    private function parseResource(mixed &$var, ContextInterface $c): AbstractValue
     {
         $resource = new ResourceValue($c, \get_resource_type($var));
 
@@ -523,10 +518,7 @@ class Parser
         return $resource;
     }
 
-    /**
-     * @psalm-param mixed $var
-     */
-    private function parseResourceClosed(&$var, ContextInterface $c): AbstractValue
+    private function parseResourceClosed(mixed &$var, ContextInterface $c): AbstractValue
     {
         $v = new ClosedResourceValue($c);
 
@@ -541,10 +533,8 @@ class Parser
      * This should never happen.
      *
      * @codeCoverageIgnore
-     *
-     * @psalm-param mixed $var
      */
-    private function parseUnknown(&$var, ContextInterface $c): AbstractValue
+    private function parseUnknown(mixed &$var, ContextInterface $c): AbstractValue
     {
         $v = new UnknownValue($c);
 
@@ -555,10 +545,8 @@ class Parser
 
     /**
      * Applies plugins for a yet-unparsed value.
-     *
-     * @param mixed &$var The input variable
      */
-    private function applyPluginsBegin(&$var, ContextInterface $c, string $type): ?AbstractValue
+    private function applyPluginsBegin(mixed &$var, ContextInterface $c, string $type): ?AbstractValue
     {
         $plugins = $this->begin_plugins[$type] ?? [];
 
@@ -581,10 +569,9 @@ class Parser
     /**
      * Applies plugins for a parsed AbstractValue.
      *
-     * @param mixed         &$var    The input variable
-     * @param ParserTrigger $trigger
+     * @psalm-param ParserTrigger $trigger
      */
-    private function applyPluginsComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
+    private function applyPluginsComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         $plugins = $this->complete_plugins[$v->getType()][$trigger] ?? [];
 

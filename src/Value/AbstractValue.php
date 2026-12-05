@@ -32,8 +32,6 @@ use Kint\Value\Representation\RepresentationInterface;
 use OutOfRangeException;
 
 /**
- * @psalm-import-type ValueName from ContextInterface
- *
  * @psalm-type ValueFlags int-mask-of<AbstractValue::FLAG_*>
  */
 abstract class AbstractValue
@@ -121,14 +119,11 @@ abstract class AbstractValue
         }
     }
 
-    /**
-     * @param RepresentationInterface|string $rep
-     */
-    public function removeRepresentation($rep): void
+    public function removeRepresentation(RepresentationInterface|string $rep): void
     {
         if ($rep instanceof RepresentationInterface) {
             unset($this->representations[$rep->getName()]);
-        } else { // String
+        } else {
             unset($this->representations[$rep]);
         }
     }

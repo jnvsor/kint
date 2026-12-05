@@ -35,8 +35,7 @@ use Kint\Value\AbstractValue;
 interface PluginCompleteInterface extends PluginInterface
 {
     /**
-     * @psalm-param mixed &$var
      * @psalm-param ParserTrigger $trigger
      */
-    public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue;
+    public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue;
 }

@@ -226,7 +226,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         return Parser::TRIGGER_BEGIN;
     }
 
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue
     {
         // Attributes and chardata (Which is parent of comments and text
         // nodes) don't need children or attributes of their own
@@ -245,8 +245,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         return null;
     }
 
-    /** @psalm-param Node|DOMNode $var */
-    private function parseProperty(object $var, string $prop, ContextInterface $c): AbstractValue
+    private function parseProperty(Node|DOMNode $var, string $prop, ContextInterface $c): AbstractValue
     {
         // Suppress deprecation message
         if (@!isset($var->{$prop})) {
@@ -283,9 +282,10 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         return $out;
     }
 
-    /** @psalm-param Attr|CharacterData|DOMAttr|DOMCharacterData $var */
-    private function parseText(object $var, ContextInterface $c): AbstractValue
-    {
+    private function parseText(
+        Attr|CharacterData|DOMAttr|DOMCharacterData $var,
+        ContextInterface $c,
+    ): AbstractValue {
         if ($c instanceof BaseContext && null !== $c->access_path) {
             $c->access_path .= '->nodeValue';
         }
@@ -293,9 +293,10 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         return $this->parseProperty($var, 'nodeValue', $c);
     }
 
-    /** @psalm-param NamedNodeMap|NodeList|DOMNamedNodeMap|DOMNodeList $var */
-    private function parseList(object $var, ContextInterface $c): InstanceValue
-    {
+    private function parseList(
+        NamedNodeMap|NodeList|DOMNamedNodeMap|DOMNodeList $var,
+        ContextInterface $c,
+    ): InstanceValue {
         if ($var instanceof NodeList || $var instanceof DOMNodeList) {
             $v = new DomNodeListValue($c, $var);
         } else {
@@ -361,8 +362,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         return $v;
     }
 
-    /** @psalm-param Node|DOMNode $var */
-    private function parseNode(object $var, ContextInterface $c): DomNodeValue
+    private function parseNode(Node|DOMNode $var, ContextInterface $c): DomNodeValue
     {
         $class = \get_class($var);
         $pdepth = $this->getParser()->getDepthLimit();
@@ -435,11 +435,9 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
     }
 
     /**
-     * @psalm-param Node|DOMNode $var
-     *
      * @psalm-return non-empty-array<string, bool>
      */
-    public static function getKnownProperties(object $var): array
+    public static function getKnownProperties(Node|DOMNode $var): array
     {
         $r = new ReflectionClass($var);
         $classname = $r->getName();

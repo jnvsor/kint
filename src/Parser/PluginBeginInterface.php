@@ -32,8 +32,5 @@ use Kint\Value\Context\ContextInterface;
 
 interface PluginBeginInterface extends PluginInterface
 {
-    /**
-     * @psalm-param mixed &$var
-     */
-    public function parseBegin(&$var, ContextInterface $c): ?AbstractValue;
+    public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue;
 }

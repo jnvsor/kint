@@ -160,7 +160,7 @@ class CallFinder
      *
      * @psalm-return list<array{parameters: list<CallParameter>, modifiers: list<PhpToken>}>
      */
-    public static function getFunctionCalls(string $source, int $line, $function): array
+    public static function getFunctionCalls(string $source, int $line, string|array $function): array
     {
         static $up = [
             '(' => true,
@@ -605,7 +605,7 @@ class CallFinder
      *
      * @psalm-capabilities read-globals
      */
-    private static function tokenIsOperator($token): bool
+    private static function tokenIsOperator(string|array $token): bool
     {
         return '...' !== $token && isset(self::$operator[$token[0]]);
     }
@@ -615,7 +615,7 @@ class CallFinder
      *
      * @psalm-capabilities read-globals
      */
-    private static function tokenPreserveWhitespace($token): bool
+    private static function tokenPreserveWhitespace(string|array $token): bool
     {
         return self::tokenIsOperator($token) || isset(self::$preserve_spaces[$token[0]]);
     }
