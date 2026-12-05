@@ -40,10 +40,9 @@ class ProxyInstanceValue extends InstanceValue
         ContextInterface $context,
         AbstractValue $instance,
         string $classname,
-        string $spl_object_hash,
         int $spl_object_id
     ) {
-        parent::__construct($context, $classname, $spl_object_hash, $spl_object_id);
+        parent::__construct($context, $classname, $spl_object_id);
 
         $this->instance = $instance;
         $this->setChildren([$instance]);

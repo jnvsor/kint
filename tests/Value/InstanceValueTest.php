@@ -42,11 +42,10 @@ class InstanceValueTest extends KintTestCase
     public function testConstruct()
     {
         $c = new BaseContext('name');
-        $v = new InstanceValue($c, 'classname', 'hash', 1234);
+        $v = new InstanceValue($c, 'classname', 1234);
 
         $this->assertSame($c, $v->getContext());
         $this->assertSame('classname', $v->getClassName());
-        $this->assertSame('hash', $v->getSplObjectHash());
         $this->assertSame(1234, $v->getSplObjectId());
     }
 
@@ -55,21 +54,10 @@ class InstanceValueTest extends KintTestCase
      */
     public function testGetClassName()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
         $this->assertSame('classname', $v->getClassName());
-        $v = new InstanceValue(new BaseContext('name'), 'other_class_name', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'other_class_name', 1234);
         $this->assertSame('other_class_name', $v->getClassName());
-    }
-
-    /**
-     * @covers \Kint\Value\InstanceValue::getSplObjectHash
-     */
-    public function testGetSplObjectHash()
-    {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
-        $this->assertSame('hash', $v->getSplObjectHash());
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'otherhash', 1234);
-        $this->assertSame('otherhash', $v->getSplObjectHash());
     }
 
     /**
@@ -77,9 +65,9 @@ class InstanceValueTest extends KintTestCase
      */
     public function testGetSplObjectId()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
         $this->assertSame(1234, $v->getSplObjectId());
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'otherhash', 5678);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 5678);
         $this->assertSame(5678, $v->getSplObjectId());
     }
 
@@ -88,7 +76,7 @@ class InstanceValueTest extends KintTestCase
      */
     public function testSetChildren()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
         $child = clone $v;
         $child2 = clone $child;
 
@@ -110,7 +98,7 @@ class InstanceValueTest extends KintTestCase
      */
     public function testGetChildren()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
         $child = clone $v;
         $child2 = clone $child;
 
@@ -126,7 +114,7 @@ class InstanceValueTest extends KintTestCase
      */
     public function testGetDisplayType()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
 
         $this->assertSame('classname', $v->getDisplayType());
     }
@@ -136,7 +124,7 @@ class InstanceValueTest extends KintTestCase
      */
     public function testGetDisplaySize()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
         $child = clone $v;
 
         $this->assertNull($v->getDisplaySize());
@@ -156,7 +144,7 @@ class InstanceValueTest extends KintTestCase
      */
     public function testGetDisplayChildren()
     {
-        $v = new InstanceValue(new BaseContext('name'), 'classname', 'hash', 1234);
+        $v = new InstanceValue(new BaseContext('name'), 'classname', 1234);
         $child = clone $v;
 
         $this->assertNull($v->getChildren());

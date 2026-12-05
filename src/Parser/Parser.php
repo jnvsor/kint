@@ -87,7 +87,7 @@ class Parser
     protected ?string $caller_class;
     protected int $depth_limit = 0;
     protected array $array_ref_stack = [];
-    protected array $object_hashes = [];
+    protected array $object_stack = [];
 
     /** @psalm-var array<string, list<PluginBeginInterface>> */
     protected array $begin_plugins = [];
@@ -354,18 +354,18 @@ class Parser
 
     private function parseObject(object &$var, ContextInterface $c): AbstractValue
     {
-        $hash = @\spl_object_hash($var);
+        $id = \spl_object_id($var);
         $classname = \get_class($var);
 
-        if (isset($this->object_hashes[$hash])) {
-            $object = new InstanceValue($c, $classname, $hash, \spl_object_id($var));
+        if (isset($this->object_stack[$id])) {
+            $object = new InstanceValue($c, $classname, $id);
             $object->flags |= AbstractValue::FLAG_RECURSION;
 
             return $this->applyPluginsComplete($var, $object, self::TRIGGER_RECURSION);
         }
 
         try {
-            $this->object_hashes[$hash] = true;
+            $this->object_stack[$id] = true;
 
             $cdepth = $c->getDepth();
             $ap = $c->getAccessPath();
@@ -376,7 +376,7 @@ class Parser
                 // properties we have to use a ReflectionClass so as not to
                 // accidentally initialize lazy objects
                 $robj = new ReflectionClass($var);
-                $object = new LazyInstanceValue($c, $classname, $hash, \spl_object_id($var));
+                $object = new LazyInstanceValue($c, $classname, $id);
             } elseif (KINT_PHP84 && ($innerVar = $robj->initializeLazyObject($var)) !== $var) {
                 $innerContext = new BaseContext('instance');
                 $innerContext->access_path = $ap;
@@ -384,9 +384,9 @@ class Parser
                 $inner = $this->parse($innerVar, $innerContext);
                 $innerContext->access_path = null;
 
-                return new ProxyInstanceValue($c, $inner, $classname, $hash, \spl_object_id($var));
+                return new ProxyInstanceValue($c, $inner, $classname, $id);
             } else {
-                $object = new InstanceValue($c, $classname, $hash, \spl_object_id($var));
+                $object = new InstanceValue($c, $classname, $id);
             }
 
             if ($this->depth_limit && $cdepth >= $this->depth_limit) {
@@ -513,7 +513,7 @@ class Parser
                 $object instanceof LazyInstanceValue ? self::TRIGGER_LAZY : self::TRIGGER_SUCCESS,
             );
         } finally {
-            unset($this->object_hashes[$hash]);
+            unset($this->object_stack[$id]);
         }
     }
 

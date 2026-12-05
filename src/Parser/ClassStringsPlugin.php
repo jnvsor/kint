@@ -85,7 +85,7 @@ class ClassStringsPlugin extends AbstractPlugin implements PluginCompleteInterfa
 
         $fakeC = new BaseContext($c->getName());
         $fakeC->access_path = null;
-        $fakeV = new InstanceValue($fakeC, $r->getName(), 'badhash', -1);
+        $fakeV = new InstanceValue($fakeC, $r->getName(), -1);
         $fakeVar = null;
 
         $fakeV = $this->methods_plugin->parseComplete($fakeVar, $fakeV, Parser::TRIGGER_SUCCESS);
