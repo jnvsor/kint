@@ -112,7 +112,7 @@ class BlacklistPluginTest extends KintTestCase
         $this->assertEquals(true, $bo->flags & AbstractValue::FLAG_BLACKLIST);
         $this->assertFalse($completed);
         $this->assertInstanceOf(InstanceValue::class, $bo);
-        $this->assertSame($o->getSplObjectHash(), $bo->getSplObjectHash());
+        $this->assertSame($o->getSplObjectId(), $bo->getSplObjectId());
         $this->assertSame($o->getClassName(), $bo->getClassName());
 
         $v = \reset($v);
@@ -124,7 +124,7 @@ class BlacklistPluginTest extends KintTestCase
         $this->assertEquals(true, $bo->flags & AbstractValue::FLAG_BLACKLIST);
         $this->assertFalse($completed);
         $this->assertEquals($o->getContext(), $bo->getContext());
-        $this->assertSame($o->getSplObjectHash(), $bo->getSplObjectHash());
+        $this->assertSame($o->getSplObjectId(), $bo->getSplObjectId());
         $this->assertSame($o->getClassName(), $bo->getClassName());
 
         $v = new stdClass();

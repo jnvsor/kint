@@ -65,12 +65,12 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
         }
 
         if (\is_object($var)) {
-            $hash = @\spl_object_hash($var);
-            $this->instance_counts[$hash] ??= 0;
-            $this->instance_complexity[$hash] ??= 0;
-            $this->instance_count_stack[$hash] ??= 0;
+            $id = \spl_object_id($var);
+            $this->instance_counts[$id] ??= 0;
+            $this->instance_complexity[$id] ??= 0;
+            $this->instance_count_stack[$id] ??= 0;
 
-            if (0 === $this->instance_count_stack[$hash]) {
+            if (0 === $this->instance_count_stack[$id]) {
                 foreach (\class_parents($var) as $class) {
                     $this->class_count_stack[$class] ??= 0;
                     ++$this->class_count_stack[$class];
@@ -82,7 +82,7 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
                 }
             }
 
-            ++$this->instance_count_stack[$hash];
+            ++$this->instance_count_stack[$id];
         }
 
         return null;
@@ -91,9 +91,9 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
     public function parseComplete(&$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if ($v instanceof InstanceValue) {
-            --$this->instance_count_stack[$v->getSplObjectHash()];
+            --$this->instance_count_stack[$v->getSplObjectId()];
 
-            if (0 === $this->instance_count_stack[$v->getSplObjectHash()] && \is_object($var)) {
+            if (0 === $this->instance_count_stack[$v->getSplObjectId()] && \is_object($var)) {
                 foreach (\class_parents($var) as $class) {
                     --$this->class_count_stack[$class];
                 }
@@ -123,9 +123,9 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
         }
 
         if ($v instanceof InstanceValue) {
-            ++$this->instance_counts[$v->getSplObjectHash()];
-            if (0 === $this->instance_count_stack[$v->getSplObjectHash()]) {
-                $this->instance_complexity[$v->getSplObjectHash()] += $sub_complexity;
+            ++$this->instance_counts[$v->getSplObjectId()];
+            if (0 === $this->instance_count_stack[$v->getSplObjectId()]) {
+                $this->instance_complexity[$v->getSplObjectId()] += $sub_complexity;
 
                 $this->class_complexity[$v->getClassName()] ??= 0;
                 $this->class_complexity[$v->getClassName()] += $sub_complexity;
@@ -171,8 +171,8 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
         $rep = new ProfileRepresentation($sub_complexity);
         /** @psalm-suppress UnsupportedReferenceUsage */
         if ($v instanceof InstanceValue) {
-            $rep->instance_counts = &$this->instance_counts[$v->getSplObjectHash()];
-            $rep->instance_complexity = &$this->instance_complexity[$v->getSplObjectHash()];
+            $rep->instance_counts = &$this->instance_counts[$v->getSplObjectId()];
+            $rep->instance_complexity = &$this->instance_complexity[$v->getSplObjectId()];
         }
 
         $v->addRepresentation($rep, 0);

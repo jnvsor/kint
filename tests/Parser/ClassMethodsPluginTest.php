@@ -301,7 +301,7 @@ class ClassMethodsPluginTest extends KintTestCase
 
         $fakeC = new BaseContext('$v');
         $fakeC->access_path = null;
-        $fakeV = new InstanceValue($fakeC, AbstractPlugin::class, 'badhash', -1);
+        $fakeV = new InstanceValue($fakeC, AbstractPlugin::class, -1);
         $fakeVar = null;
 
         $fakeO = $v->parseComplete($fakeVar, $fakeV, Parser::TRIGGER_SUCCESS);

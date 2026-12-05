@@ -38,8 +38,6 @@ class InstanceValue extends AbstractValue
      */
     protected string $classname;
     /** @psalm-readonly */
-    protected string $spl_object_hash;
-    /** @psalm-readonly */
     protected int $spl_object_id;
 
     /**
@@ -53,12 +51,10 @@ class InstanceValue extends AbstractValue
     public function __construct(
         ContextInterface $context,
         string $classname,
-        string $spl_object_hash,
         int $spl_object_id
     ) {
         parent::__construct($context, 'object');
         $this->classname = $classname;
-        $this->spl_object_hash = $spl_object_hash;
         $this->spl_object_id = $spl_object_id;
     }
 
@@ -66,11 +62,6 @@ class InstanceValue extends AbstractValue
     public function getClassName(): string
     {
         return $this->classname;
-    }
-
-    public function getSplObjectHash(): string
-    {
-        return $this->spl_object_hash;
     }
 
     public function getSplObjectId(): int

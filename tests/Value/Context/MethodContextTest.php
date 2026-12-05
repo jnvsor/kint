@@ -106,7 +106,7 @@ class MethodContextTest extends KintTestCase
     {
         $b = new BaseContext('$tc');
         $b->access_path = '$tc';
-        $o = new InstanceValue($b, TestClass::class, 'objhash', 314159);
+        $o = new InstanceValue($b, TestClass::class, 314159);
 
         $reflection = new ReflectionMethod(TestClass::class, '__construct');
         $m = new MethodContext($reflection);
