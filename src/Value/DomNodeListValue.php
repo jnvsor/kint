@@ -33,7 +33,7 @@ use Kint\Value\Context\ContextInterface;
 
 class DomNodeListValue extends InstanceValue
 {
-    protected int $length;
+    protected readonly int $length;
 
     public function __construct(ContextInterface $context, DOMNodeList|NodeList $node)
     {

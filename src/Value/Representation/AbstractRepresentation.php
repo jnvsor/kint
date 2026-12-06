@@ -29,8 +29,7 @@ namespace Kint\Value\Representation;
 
 abstract class AbstractRepresentation implements RepresentationInterface
 {
-    /** @psalm-readonly */
-    protected string $name;
+    protected readonly string $name;
 
     public function __construct(
         protected readonly string $label,

@@ -46,26 +46,16 @@ use ReflectionMethod;
  */
 class TraceFrameValue extends ArrayValue
 {
-    /** @psalm-readonly */
-    protected ?string $file;
+    protected readonly ?string $file;
 
-    /** @psalm-readonly */
-    protected ?int $line;
+    protected readonly ?int $line;
 
-    /**
-     * @psalm-readonly
-     */
-    protected FunctionValue|MethodValue|null $callable;
+    protected readonly FunctionValue|MethodValue|null $callable;
 
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var list<AbstractValue>
-     */
-    protected array $args;
+    /** @psalm-var list<AbstractValue> */
+    protected readonly array $args;
 
-    /** @psalm-readonly */
-    protected ?InstanceValue $object;
+    protected readonly ?InstanceValue $object;
 
     /**
      * @psalm-param TraceFrame $raw_frame

@@ -31,12 +31,8 @@ use InvalidArgumentException;
 
 class StringRepresentation extends AbstractRepresentation
 {
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var non-empty-string
-     */
-    protected string $value;
+    /** @psalm-var non-empty-string */
+    protected readonly string $value;
 
     /** @psalm-assert non-empty-string $value */
     public function __construct(string $label, string $value, ?string $name = null, bool $implicit = false)

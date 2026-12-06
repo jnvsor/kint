@@ -33,8 +33,7 @@ use Kint\Value\Representation\CallableDefinitionRepresentation;
 
 class MethodValue extends AbstractValue
 {
-    /** @psalm-readonly */
-    protected ?CallableDefinitionRepresentation $definition_rep;
+    protected readonly ?CallableDefinitionRepresentation $definition_rep;
 
     public function __construct(
         MethodContext $c,

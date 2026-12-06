@@ -29,12 +29,8 @@ namespace Kint\Value;
 
 trait ParameterHoldingTrait
 {
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var ParameterBag[]
-     */
-    public array $parameters = [];
+    /** @psalm-var ParameterBag[] */
+    public readonly array $parameters;
 
     public function getParams(): string
     {

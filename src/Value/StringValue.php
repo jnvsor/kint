@@ -32,8 +32,7 @@ use Kint\Value\Context\ContextInterface;
 
 class StringValue extends AbstractValue
 {
-    /** @psalm-readonly */
-    protected int $length;
+    protected readonly int $length;
 
     public function __construct(
         ContextInterface $context,

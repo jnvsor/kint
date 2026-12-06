@@ -32,8 +32,7 @@ use Throwable;
 
 class ThrowableValue extends InstanceValue
 {
-    /** @psalm-readonly */
-    protected string $message;
+    protected readonly string $message;
 
     public function __construct(ContextInterface $context, Throwable $throw)
     {

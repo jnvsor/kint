@@ -130,23 +130,22 @@ class MethodValueTest extends KintTestCase
     public function testGetDisplayName()
     {
         $reflection = new ReflectionMethod(TestClass::class, 'mix');
-        $v = new MethodValue($c = new MethodContext($reflection), $b = new DeclaredCallableBag($reflection));
+        $v = new MethodValue($c = new MethodContext($reflection), new DeclaredCallableBag($reflection));
         $this->assertSame(
             TestClass::class.'::mix(array &$x, ?Kint\\Test\\Fixtures\\TestClass $y = null, $z = array(...), $_ = \'string\')',
             $v->getDisplayName()
         );
 
-        $c->inherited = true;
-        $c->access = ClassDeclaredContext::ACCESS_PRIVATE;
-        $b->parameters = [];
+        $reflection = $this->createPartialMock(ReflectionMethod::class, ['getParameters']);
+        $reflection->method('getParameters')->willReturn([]);
+        $reflection->__construct(TestClass::class, 'mix');
 
-        $v = new MethodValue($c, $b);
+        $v = new MethodValue($c, new DeclaredCallableBag($reflection));
         $this->assertSame(TestClass::class.'::mix()', $v->getDisplayName());
 
-        $reflection = new ReflectionMethod(TestClass::class, 'normalMethod');
-        $v = new MethodValue($c = new MethodContext($reflection), $b = new DeclaredCallableBag($reflection));
-        $b->parameters = [];
+        $reflection->__construct(TestClass::class, 'normalMethod');
 
+        $v = new MethodValue($c = new MethodContext($reflection), new DeclaredCallableBag($reflection));
         $this->assertSame('normalMethod()', $v->getDisplayName());
 
         $c->inherited = true;
@@ -160,9 +159,11 @@ class MethodValueTest extends KintTestCase
      */
     public function testGetFullyQualifiedDisplayName()
     {
-        $reflection = new ReflectionMethod(TestClass::class, 'normalMethod');
-        $v = new MethodValue($c = new MethodContext($reflection), $b = new DeclaredCallableBag($reflection));
-        $b->parameters = [];
+        $reflection = $this->createPartialMock(ReflectionMethod::class, ['getParameters']);
+        $reflection->method('getParameters')->willReturn([]);
+        $reflection->__construct(TestClass::class, 'normalMethod');
+
+        $v = new MethodValue(new MethodContext($reflection), new DeclaredCallableBag($reflection));
         $this->assertNotSame($v->getDisplayName(), $v->getFullyQualifiedDisplayName());
         $this->assertSame(TestClass::class.'::normalMethod()', $v->getFullyQualifiedDisplayName());
     }

@@ -37,10 +37,8 @@ class ClosureValue extends InstanceValue
 {
     use ParameterHoldingTrait;
 
-    /** @psalm-readonly */
-    protected ?string $filename;
-    /** @psalm-readonly */
-    protected ?int $startline;
+    protected readonly ?string $filename;
+    protected readonly ?int $startline;
 
     public function __construct(ContextInterface $context, Closure $cl)
     {

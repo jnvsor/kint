@@ -33,12 +33,8 @@ class SourceRepresentation extends AbstractRepresentation
 {
     private const DEFAULT_PADDING = 7;
 
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var non-empty-array<string>
-     */
-    protected array $source;
+    /** @psalm-var non-empty-array<string> */
+    protected readonly array $source;
 
     public function __construct(
         protected readonly string $filename,

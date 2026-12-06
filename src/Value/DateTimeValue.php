@@ -32,8 +32,7 @@ use Kint\Value\Context\ContextInterface;
 
 class DateTimeValue extends InstanceValue
 {
-    /** @psalm-readonly */
-    protected DateTimeInterface $dt;
+    protected readonly DateTimeInterface $dt;
 
     public function __construct(ContextInterface $context, DateTimeInterface $dt)
     {

@@ -34,10 +34,8 @@ use SplFileInfo;
 
 class SplFileInfoValue extends InstanceValue
 {
-    /** @psalm-readonly */
-    protected string $path;
-    /** @psalm-readonly */
-    protected ?int $filesize = null;
+    protected readonly string $path;
+    protected readonly ?int $filesize;
 
     public function __construct(ContextInterface $context, SplFileInfo $info)
     {
@@ -54,6 +52,10 @@ class SplFileInfoValue extends InstanceValue
             if (false === \strpos($e->getMessage(), ' open_basedir ')) {
                 throw $e; // @codeCoverageIgnore
             }
+        }
+
+        if (!isset($this->filesize)) {
+            $this->filesize = null;
         }
     }
 

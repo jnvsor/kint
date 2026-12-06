@@ -32,15 +32,11 @@ use DateTimeInterface;
 
 class MicrotimeRepresentation extends AbstractRepresentation
 {
-    protected ?float $avg_time = null;
-    /** @psalm-readonly */
-    protected int $mem;
-    /** @psalm-readonly */
-    protected int $mem_real;
-    /** @psalm-readonly */
-    protected int $mem_peak;
-    /** @psalm-readonly */
-    protected int $mem_peak_real;
+    protected readonly ?float $avg_time;
+    protected readonly int $mem;
+    protected readonly int $mem_real;
+    protected readonly int $mem_peak;
+    protected readonly int $mem_peak_real;
 
     public function __construct(
         protected readonly int $seconds,
@@ -52,9 +48,7 @@ class MicrotimeRepresentation extends AbstractRepresentation
     ) {
         parent::__construct('Microtime', null, true);
 
-        if ($i > 0) {
-            $this->avg_time = $total_time / $i;
-        }
+        $this->avg_time = $i > 0 ? $total_time / $i : null;
 
         $this->mem = \memory_get_usage();
         $this->mem_real = \memory_get_usage(true);

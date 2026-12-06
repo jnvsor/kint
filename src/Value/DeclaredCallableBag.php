@@ -34,24 +34,14 @@ final class DeclaredCallableBag
 {
     use ParameterHoldingTrait;
 
-    /** @psalm-readonly */
-    public bool $internal;
-    /** @psalm-readonly */
-    public ?string $filename;
-    /** @psalm-readonly */
-    public ?int $startline;
-    /** @psalm-readonly */
-    public ?int $endline;
-    /**
-     * @psalm-readonly
-     *
-     * @psalm-var ?non-empty-string
-     */
-    public ?string $docstring;
-    /** @psalm-readonly */
-    public bool $return_reference;
-    /** @psalm-readonly */
-    public ?string $returntype = null;
+    public readonly bool $internal;
+    public readonly ?string $filename;
+    public readonly ?int $startline;
+    public readonly ?int $endline;
+    /** @psalm-var ?non-empty-string */
+    public readonly ?string $docstring;
+    public readonly bool $return_reference;
+    public readonly ?string $returntype;
 
     public function __construct(ReflectionFunctionAbstract $callable)
     {
@@ -67,9 +57,7 @@ final class DeclaredCallableBag
         $this->return_reference = $callable->returnsReference();
 
         $rt = $callable->getReturnType();
-        if ($rt) {
-            $this->returntype = (string) $rt;
-        }
+        $this->returntype = $rt ? (string) $rt : null;
 
         $parameters = [];
         foreach ($callable->getParameters() as $param) {
