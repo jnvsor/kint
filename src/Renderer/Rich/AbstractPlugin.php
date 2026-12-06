@@ -35,8 +35,11 @@ use Kint\Value\InstanceValue;
 
 abstract class AbstractPlugin implements PluginInterface
 {
-    public function __construct(protected RichRenderer $renderer)
+    protected RichRenderer $renderer;
+
+    public function __construct(RichRenderer $r)
     {
+        $this->renderer = $r;
     }
 
     /**

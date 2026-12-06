@@ -31,5 +31,5 @@ use Kint\Renderer\RichRenderer;
 
 interface PluginInterface
 {
-    public function __construct(RichRenderer $renderer);
+    public function __construct(RichRenderer $r);
 }
