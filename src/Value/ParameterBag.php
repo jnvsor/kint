@@ -46,6 +46,7 @@ final class ParameterBag
         $this->type_hint = ($type = $param->getType()) ? ((string) $type) : null;
 
         if ($param->isDefaultValueAvailable()) {
+            /** @psalm-var mixed $default */
             $default = $param->getDefaultValue();
             switch (\gettype($default)) {
                 case 'NULL':

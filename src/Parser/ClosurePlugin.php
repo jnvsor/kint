@@ -85,10 +85,6 @@ class ClosurePlugin extends AbstractPlugin implements PluginCompleteInterface
                 $statics_parsed[$name] = $parser->parse($statics[$name], $base);
             }
 
-            /**
-             * @psalm-var non-empty-array $statics_parsed
-             * Psalm #15707
-             */
             $object->addRepresentation(new ContainerRepresentation('Uses', $statics_parsed), 0);
         }
 

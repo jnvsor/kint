@@ -35,6 +35,7 @@ use UnitEnum;
 
 class EnumPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
+    /** @psalm-var array<class-string, ContainerRepresentation> $cache */
     private array $cache = [];
 
     public function getTypes(): array
@@ -59,14 +60,25 @@ class EnumPlugin extends AbstractPlugin implements PluginCompleteInterface
         if (!isset($this->cache[$class])) {
             $contents = [];
 
+            /**
+             * @psalm-suppress MixedAssignment
+             * Psalm fixed in master?
+             */
             foreach ($var->cases() as $case) {
+                /**
+                 * @psalm-var UnitEnum $case
+                 * Psalm fixed in master?
+                 */
                 $base = new BaseContext($case->name);
                 $base->access_path = '\\'.$class.'::'.$case->name;
                 $base->depth = $c->getDepth() + 1;
                 $contents[] = new EnumValue($base, $case);
             }
 
-            /** @psalm-var non-empty-array<EnumValue> $contents */
+            /**
+             * @psalm-var non-empty-array<EnumValue> $contents
+             * Psalm #18634
+             */
             $this->cache[$class] = new ContainerRepresentation('Enum values', $contents, 'enum');
         }
 

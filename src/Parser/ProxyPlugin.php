@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace Kint\Parser;
 
+use DomainException;
 use Kint\Value\AbstractValue;
 use Kint\Value\Context\ContextInterface;
 
@@ -39,14 +40,12 @@ class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
 {
     private ?Parser $parser = null;
 
-    /**
-     * @param callable $callback
-     *
-     * @psalm-param ParserTrigger $triggers
-     */
     public function __construct(
+        /** @var string[] */
         protected array $types,
+        /** @psalm-var ParserTrigger $triggers */
         protected int $triggers,
+        /** @psalm-var callable(mixed&, AbstractValue|ContextInterface, ParserTrigger, ?Parser=):?AbstractValue $callback */
         protected mixed $callback,
     ) {
     }
@@ -83,6 +82,6 @@ class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
             $v,
             $trigger,
             $this->parser,
-        ]);
+        ]) ?? throw new DomainException('Callable provided to ProxyPlugin attempted to return null on trigger other than Parser::TRIGGER_BEGIN ('.$trigger.')');
     }
 }

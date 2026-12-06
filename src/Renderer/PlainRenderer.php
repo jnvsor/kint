@@ -34,6 +34,7 @@ class PlainRenderer extends TextRenderer
 {
     use AssetRendererTrait;
 
+    /** @psalm-var array<string, list<callable>> */
     public static array $pre_render_sources = [
         'script' => [
             [self::class, 'renderJs'],

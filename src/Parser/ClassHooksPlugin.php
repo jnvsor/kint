@@ -34,6 +34,7 @@ use Kint\Value\DeclaredCallableBag;
 use Kint\Value\InstanceValue;
 use Kint\Value\MethodValue;
 use Kint\Value\Representation\ContainerRepresentation;
+use ReflectionMethod;
 use ReflectionProperty;
 
 class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
@@ -83,6 +84,10 @@ class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
 
             if (!isset($this->cache_verbose[$cowner][$cname])) {
                 $ref = new ReflectionProperty($cowner, $cname);
+                /**
+                 * @psalm-var ReflectionMethod[] $hooks
+                 * Psalm #18633
+                 */
                 $hooks = $ref->getHooks();
 
                 foreach ($hooks as $hook) {

@@ -259,7 +259,7 @@ class ParserTest extends KintTestCase
         $o = $p->parse($v, clone $b);
 
         $this->assertInstanceOf(FixedWidthValue::class, $o);
-        $this->assertSame('null', $o->getType());
+        $this->assertSame('NULL', $o->getType());
         $this->assertNull($o->getValue());
     }
 
@@ -423,14 +423,14 @@ class ParserTest extends KintTestCase
         $this->assertSame('$v->pri', $props['pri']->getContext()->getAccessPath());
 
         $this->assertSame('pub2', $props['pub2']->getDisplayName());
-        $this->assertSame('null', $props['pub2']->getType());
+        $this->assertSame('NULL', $props['pub2']->getType());
         $this->assertInstanceOf(PropertyContext::class, $props['pub2']->getContext());
         $this->assertSame(ClassDeclaredContext::ACCESS_PUBLIC, $props['pub2']->getContext()->access);
         $this->assertNull($props['pub2']->getContext()->access_set);
         $this->assertSame(ChildTestClass::class, $props['pub2']->getContext()->owner_class);
         $this->assertSame('$v->pub2', $props['pub2']->getContext()->getAccessPath());
         $this->assertSame('pro2', $props['pro2']->getDisplayName());
-        $this->assertSame('null', $props['pro2']->getType());
+        $this->assertSame('NULL', $props['pro2']->getType());
         $this->assertInstanceOf(PropertyContext::class, $props['pro2']->getContext());
         $this->assertSame(ClassDeclaredContext::ACCESS_PROTECTED, $props['pro2']->getContext()->access);
         $this->assertNull($props['pro2']->getContext()->access_set);
@@ -438,7 +438,7 @@ class ParserTest extends KintTestCase
         $this->assertNull($props['pro2']->getContext()->proto_class);
         $this->assertSame('$v->pro2', $props['pro2']->getContext()->getAccessPath());
         $this->assertSame('pri2', $props['pri2']->getDisplayName());
-        $this->assertSame('null', $props['pri2']->getType());
+        $this->assertSame('NULL', $props['pri2']->getType());
         $this->assertInstanceOf(PropertyContext::class, $props['pri2']->getContext());
         $this->assertSame(ClassDeclaredContext::ACCESS_PRIVATE, $props['pri2']->getContext()->access);
         $this->assertNull($props['pri2']->getContext()->access_set);
@@ -486,7 +486,7 @@ class ParserTest extends KintTestCase
         $pluginCount = 0;
 
         $pl = new ProxyPlugin(
-            ['integer', 'string', 'null'],
+            ['integer', 'string', 'NULL'],
             Parser::TRIGGER_SUCCESS | Parser::TRIGGER_BEGIN,
             function (&$var, $o, $trig) use (&$pluginCount) {
                 ++$pluginCount;
@@ -504,23 +504,23 @@ class ParserTest extends KintTestCase
             ['a', 'integer', '$v->a', 'a'],
             ['b', 'string', '$v->b', 'b'],
             'c' => ['c', 'string', '$v->c', 'c'],
-            ['d', 'null', '$v->d', 'd'],
-            ['e', 'null', '$v->e', 'e'],
-            ['f', 'null', '$v->f', 'f'],
+            ['d', 'NULL', '$v->d', 'd'],
+            ['e', 'NULL', '$v->e', 'e'],
+            ['f', 'NULL', '$v->f', 'f'],
             ['g', 'uninitialized', '$v->g', 'g'],
             ['prot_a', 'integer', false, "\0*\0prot_a"],
             ['prot_b', 'string', false, "\0*\0prot_b"],
             ['prot_c', 'uninitialized', false, "\0*\0prot_c"],
-            ['prot_d', 'null', false, "\0*\0prot_d"],
-            ['prot_e', 'null', false, "\0*\0prot_e"],
-            ['prot_f', 'null', false, "\0*\0prot_f"],
+            ['prot_d', 'NULL', false, "\0*\0prot_d"],
+            ['prot_e', 'NULL', false, "\0*\0prot_e"],
+            ['prot_f', 'NULL', false, "\0*\0prot_f"],
             ['prot_g', 'uninitialized', false, "\0*\0prot_g"],
             ['priv_a', 'integer', false, "\0".Php74TestClass::class."\0priv_a"],
             ['priv_b', 'string', false, "\0".Php74TestClass::class."\0priv_b"],
             ['priv_c', 'uninitialized', false, "\0".Php74TestClass::class."\0priv_c"],
-            ['priv_d', 'null', false, "\0".Php74TestClass::class."\0priv_d"],
-            ['priv_e', 'null', false, "\0".Php74TestClass::class."\0priv_e"],
-            ['priv_f', 'null', false, "\0".Php74TestClass::class."\0priv_f"],
+            ['priv_d', 'NULL', false, "\0".Php74TestClass::class."\0priv_d"],
+            ['priv_e', 'NULL', false, "\0".Php74TestClass::class."\0priv_e"],
+            ['priv_f', 'NULL', false, "\0".Php74TestClass::class."\0priv_f"],
             ['priv_g', 'uninitialized', false, "\0".Php74TestClass::class."\0priv_g"],
             'last' => ['last', 'string', false, "\0".Php74ChildTestClass::class."\0last"],
         ];
@@ -544,7 +544,7 @@ class ParserTest extends KintTestCase
             if ('uninitialized' !== $expect[1]) {
                 \reset($arraycast);
                 $this->assertSame(\key($arraycast), $expect[3]);
-                $this->assertSame(\strtolower(\gettype(\reset($arraycast))), $expect[1]);
+                $this->assertSame(\gettype(\reset($arraycast)), $expect[1]);
                 \array_shift($arraycast);
             }
         }

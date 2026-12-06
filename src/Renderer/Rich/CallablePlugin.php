@@ -34,6 +34,7 @@ use Kint\Value\MethodValue;
 
 class CallablePlugin extends AbstractPlugin implements ValuePluginInterface
 {
+    /** @psalm-var array<class-string, array<array{header: string, children: string}>> */
     protected static array $method_cache = [];
 
     public function renderValue(AbstractValue $v): ?string

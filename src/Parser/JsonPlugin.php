@@ -53,6 +53,10 @@ class JsonPlugin extends AbstractPlugin implements PluginCompleteInterface
         }
 
         try {
+            /**
+             * @psalm-var null|array $json
+             * We already know the string starts with [ or { and we're in assoc mode so it has to be an array.
+             */
             $json = \json_decode($var, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $e) {
             return $v;

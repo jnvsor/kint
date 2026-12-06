@@ -43,6 +43,7 @@ interface ContextInterface
     /** @psalm-param ?class-string $scope */
     public function isAccessible(?string $scope): bool;
 
+    /** @psalm-capabilities read-props */
     public function getAccessPath(): ?string;
 
     /** @psalm-return ?non-empty-string */

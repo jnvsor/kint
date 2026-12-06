@@ -6,6 +6,7 @@
     findUnusedPsalmSuppress="true"
     ensureOverrideAttribute="false"
     strictBinaryOperands="false"
+    errorLevel="1"
 >
     <enableExtensions>
         <!-- Reflection lies! -->
@@ -25,19 +26,6 @@
 
     <issueHandlers>
         <ClassMustBeFinal errorLevel="info"/>
-        <Trace errorLevel="error"/>
-
-        <!-- Suppress include guarded PHP calls -->
-        <UndefinedMethod>
-            <errorLevel type="suppress">
-                <referencedMethod name="ReflectionProperty::isFinal"/>
-                <referencedMethod name="ReflectionProperty::isVirtual"/>
-                <referencedMethod name="ReflectionProperty::getHooks"/>
-                <referencedMethod name="ReflectionProperty::isProtectedSet"/>
-                <referencedMethod name="ReflectionProperty::isPrivateSet"/>
-                <referencedMethod name="ReflectionProperty::getSettableType"/>
-            </errorLevel>
-        </UndefinedMethod>
     </issueHandlers>
     <plugins>
         <!-- Suppress include guarded PHP calls -->

@@ -98,7 +98,7 @@ class SourceRepresentation extends AbstractRepresentation
 
         /** @psalm-var non-empty-array<string> $source */
         $source = \preg_split("/\r\n|\n|\r/", (string) \file_get_contents($filename));
-        /** @psalm-var array $source */
+        /** @psalm-var non-empty-array<string> $source */
         $source = \array_combine(\range(1, \count($source)), $source);
         $source = \array_slice($source, $start_line - 1, $length, true);
 

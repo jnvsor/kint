@@ -31,17 +31,21 @@ use Kint\Value\AbstractValue;
 use Kint\Value\Context\BaseContext;
 use Kint\Value\Context\ContextInterface;
 use Kint\Value\FixedWidthValue;
-use Kint\Value\InstanceValue;
 use Kint\Value\Representation\ContainerRepresentation;
 use Kint\Value\Representation\ProfileRepresentation;
 
 /** @psalm-api */
 class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, PluginCompleteInterface
 {
+    /** @psalm-var array<int, int> */
     protected array $instance_counts = [];
+    /** @psalm-var array<int, int> */
     protected array $instance_complexity = [];
+    /** @psalm-var array<int, int> */
     protected array $instance_count_stack = [];
+    /** @psalm-var array<class-string, int> */
     protected array $class_complexity = [];
+    /** @psalm-var array<class-string, int> */
     protected array $class_count_stack = [];
 
     public function getTypes(): array
@@ -66,6 +70,7 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
 
         if (\is_object($var)) {
             $id = \spl_object_id($var);
+            $class = \get_class($var);
             $this->instance_counts[$id] ??= 0;
             $this->instance_complexity[$id] ??= 0;
             $this->instance_count_stack[$id] ??= 0;
@@ -90,10 +95,13 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
 
     public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
-        if ($v instanceof InstanceValue) {
-            --$this->instance_count_stack[$v->getSplObjectId()];
+        if (\is_object($var)) {
+            $spl_id = \spl_object_id($var);
+            $class = \get_class($var);
 
-            if (0 === $this->instance_count_stack[$v->getSplObjectId()] && \is_object($var)) {
+            --$this->instance_count_stack[$spl_id];
+
+            if (0 === $this->instance_count_stack[$spl_id]) {
                 foreach (\class_parents($var) as $class) {
                     --$this->class_count_stack[$class];
                 }
@@ -122,31 +130,21 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
             }
         }
 
-        if ($v instanceof InstanceValue) {
-            ++$this->instance_counts[$v->getSplObjectId()];
-            if (0 === $this->instance_count_stack[$v->getSplObjectId()]) {
-                $this->instance_complexity[$v->getSplObjectId()] += $sub_complexity;
+        if (\is_object($var)) {
+            ++$this->instance_counts[$spl_id];
+            if (0 === $this->instance_count_stack[$spl_id]) {
+                $this->instance_complexity[$spl_id] += $sub_complexity;
 
-                $this->class_complexity[$v->getClassName()] ??= 0;
-                $this->class_complexity[$v->getClassName()] += $sub_complexity;
+                $this->class_complexity[$class] ??= 0;
+                $this->class_complexity[$class] += $sub_complexity;
 
-                /**
-                 * @psalm-suppress PossiblyFalseIterator
-                 * Psalm bug #11392
-                 */
                 foreach (\class_parents($var) as $class) {
-                    $this->class_complexity[$class] ??= 0;
                     if (0 === $this->class_count_stack[$class]) {
                         $this->class_complexity[$class] += $sub_complexity;
                     }
                 }
 
-                /**
-                 * @psalm-suppress PossiblyFalseIterator
-                 * Psalm bug #11392
-                 */
                 foreach (\class_implements($var) as $iface) {
-                    $this->class_complexity[$iface] ??= 0;
                     if (0 === $this->class_count_stack[$iface]) {
                         $this->class_complexity[$iface] += $sub_complexity;
                     }
@@ -169,10 +167,10 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
         }
 
         $rep = new ProfileRepresentation($sub_complexity);
-        /** @psalm-suppress UnsupportedReferenceUsage */
-        if ($v instanceof InstanceValue) {
-            $rep->instance_counts = &$this->instance_counts[$v->getSplObjectId()];
-            $rep->instance_complexity = &$this->instance_complexity[$v->getSplObjectId()];
+        /** @psalm-suppress UnsupportedPropertyReferenceUsage */
+        if (\is_object($var)) {
+            $rep->instance_counts = &$this->instance_counts[$spl_id];
+            $rep->instance_complexity = &$this->instance_complexity[$spl_id];
         }
 
         $v->addRepresentation($rep, 0);

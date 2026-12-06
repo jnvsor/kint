@@ -35,9 +35,7 @@ class FixedWidthValue extends AbstractValue
         ContextInterface $context,
         protected readonly bool|float|int|null $value,
     ) {
-        $type = \strtolower(\gettype($value));
-
-        parent::__construct($context, $type);
+        parent::__construct($context, \gettype($value));
     }
 
     /**
@@ -64,5 +62,14 @@ class FixedWidthValue extends AbstractValue
         }
 
         return null;
+    }
+
+    public function getDisplayType(): string
+    {
+        if ('NULL' === $this->type) {
+            return 'null';
+        }
+
+        return parent::getDisplayType();
     }
 }

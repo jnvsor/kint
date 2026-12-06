@@ -37,6 +37,7 @@ use Throwable;
 
 class ToStringPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
+    /** @psalm-var class-string[] */
     public static array $blacklist = [
         SimpleXMLElement::class,
         SplFileInfo::class,

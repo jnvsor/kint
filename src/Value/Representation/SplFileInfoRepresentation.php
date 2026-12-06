@@ -143,7 +143,7 @@ class SplFileInfoRepresentation extends StringRepresentation
             $flags[] = ($perms & 01000) ? 'S' : '-';
         }
 
-        $contents = \implode($flags).' '.$owner.' '.$group.' '.$size.' ';
+        $contents = \implode($flags).' '.($owner ?? '').' '.($group ?? '').' '.($size ?? '').' ';
 
         if (\is_int($mtime)) {
             if ($mtime > \strtotime('-6 month')) {

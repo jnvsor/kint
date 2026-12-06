@@ -86,17 +86,18 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 
     public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
-        if ('<?xml' !== \substr($var, 0, 5)) {
-            return $v;
-        }
-
-        if (!\method_exists($this, 'xmlTo'.self::$parse_method)) {
+        if (!\str_starts_with($var, '<?xml')) {
             return $v;
         }
 
         $c = $v->getContext();
 
-        $out = \call_user_func([$this, 'xmlTo'.self::$parse_method], $var, $c);
+        $out = match (self::$parse_method) {
+            'SimpleXML' => $this->xmlToSimpleXML($var, $c),
+            'DOMDocument' => $this->xmlToDOMDocument($var, $c),
+            'XMLDocument' => $this->xmlToXMLDocument($var, $c),
+            default => null,
+        };
 
         if (null === $out) {
             return $v;
@@ -109,7 +110,6 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
         return $v;
     }
 
-    /** @psalm-suppress PossiblyUnusedMethod */
     protected function xmlToSimpleXML(string $var, ContextInterface $c): ?AbstractValue
     {
         if (!\extension_loaded('libxml')) {
@@ -142,8 +142,6 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
      * Get the DOMDocument info.
      *
      * If it errors loading then we wouldn't have gotten this far in the first place.
-     *
-     * @psalm-suppress PossiblyUnusedMethod
      *
      * @psalm-param non-empty-string $var
      */
@@ -179,7 +177,6 @@ class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
         return $this->getParser()->parse($xml, $base);
     }
 
-    /** @psalm-suppress PossiblyUnusedMethod */
     protected function xmlToXMLDocument(string $var, ContextInterface $c): ?AbstractValue
     {
         if (!\class_exists(XMLDocument::class)) {

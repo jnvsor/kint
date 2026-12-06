@@ -82,7 +82,11 @@ class ClassStaticsPlugin extends AbstractPlugin implements PluginCompleteInterfa
         return $v;
     }
 
-    /** @psalm-return array<AbstractValue> */
+    /**
+     * @psalm-param ReflectionClass<*> $r
+     *
+     * @psalm-return AbstractValue[]
+     */
     private function getStatics(ReflectionClass $r, int $depth): array
     {
         $cdepth = $depth ?: 1;
@@ -141,6 +145,7 @@ class ClassStaticsPlugin extends AbstractPlugin implements PluginCompleteInterfa
             return new UninitializedValue($context);
         }
 
+        /** @psalm-var mixed $val */
         $val = $pr->getValue();
 
         $out = $this->getParser()->parse($val, $context);
@@ -149,7 +154,11 @@ class ClassStaticsPlugin extends AbstractPlugin implements PluginCompleteInterfa
         return $out;
     }
 
-    /** @psalm-return array<AbstractValue> */
+    /**
+     * @psalm-param ReflectionClass<*> $r
+     *
+     * @psalm-return AbstractValue[]
+     */
     private function getCachedConstants(ReflectionClass $r, bool $deep): array
     {
         $parser = $this->getParser();
@@ -166,6 +175,8 @@ class ClassStaticsPlugin extends AbstractPlugin implements PluginCompleteInterfa
             if ($parent = $r->getParentClass()) {
                 $parent_consts = $this->getCachedConstants($parent, $deep);
             }
+
+            /** @psalm-var mixed $val */
             foreach ($r->getConstants() as $name => $val) {
                 $cr = new ReflectionClassConstant($class, $name);
 

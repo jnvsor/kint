@@ -77,7 +77,7 @@ class SerializePluginTest extends KintTestCase
 
         $obj = $p->parse($v, clone $b);
         $this->assertInstanceOf(FixedWidthValue::class, $obj->getRepresentation('serialized')->getValue());
-        $this->assertSame('null', $obj->getRepresentation('serialized')->getValue()->getType());
+        $this->assertSame('NULL', $obj->getRepresentation('serialized')->getValue()->getType());
 
         $v = \serialize(['obj' => $p]);
         $obj = $p->parse($v, clone $b);

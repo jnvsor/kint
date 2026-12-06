@@ -33,6 +33,7 @@ use Kint\Value\Representation\MicrotimeRepresentation;
 
 class MicrotimePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
+    /** @psalm-var null|array{int, int} $last */
     private static ?array $last = null;
     private static ?float $start = null;
     private static int $times = 0;

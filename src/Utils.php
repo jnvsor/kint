@@ -78,7 +78,7 @@ final class Utils
     ];
 
     /**
-     * @var array Legacy character encodings to detect
+     * @var string[] Legacy character encodings to detect
      *
      * @see https://secure.php.net/function.iconv
      *
@@ -197,10 +197,11 @@ final class Utils
                 return false;
             }
 
-            if (isset($frame['class']) && !\class_exists($frame['class'], false)) {
+            if (isset($frame['class']) && \is_string($frame['class']) && !\class_exists($frame['class'], false)) {
                 return false;
             }
 
+            /** @psalm-var mixed $val */
             foreach ($frame as $key => $val) {
                 if (!isset(self::BT_STRUCTURE[$key])) {
                     return false;
@@ -238,6 +239,7 @@ final class Utils
     /** @psalm-pure */
     public static function normalizeAliases(array $aliases): array
     {
+        /** @psalm-var mixed $alias */
         foreach ($aliases as $index => $alias) {
             if (\is_array($alias) && 2 === \count($alias)) {
                 $alias = \array_values(\array_filter($alias, 'is_string'));
@@ -306,7 +308,7 @@ final class Utils
             return $input;
         }
 
-        return (string) \strtok($input, "\0"); // @codeCoverageIgnore
+        return \explode("\0", $input, 2)[0]; // @codeCoverageIgnore
     }
 
     public static function truncateString(
@@ -483,8 +485,9 @@ final class Utils
 
                 // Composer 2.0 Compatibility: packages are now wrapped into a "packages" top level key instead of the whole file being the package array
                 // @see https://getcomposer.org/upgrade/UPGRADE-2.0.md
+                /** @psalm-var mixed $package */
                 foreach ($packages['packages'] ?? $packages as $package) {
-                    if (\is_array($package['extra'][$key] ?? null)) {
+                    if (\is_array($package) && \is_array($package['extra'][$key] ?? null)) {
                         $extras = \array_replace($extras, $package['extra'][$key]);
                     }
                 }
@@ -492,9 +495,10 @@ final class Utils
                 $folder = \dirname($folder);
 
                 if (\file_exists($folder.'/composer.json') && \is_readable($folder.'/composer.json')) {
+                    /** @psalm-var mixed $composer */
                     $composer = \json_decode((string) \file_get_contents($folder.'/composer.json'), true);
 
-                    if (\is_array($composer['extra'][$key] ?? null)) {
+                    if (\is_array($composer) && \is_array($composer['extra'][$key] ?? null)) {
                         $extras = \array_replace($extras, $composer['extra'][$key]);
                     }
                 }

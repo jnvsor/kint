@@ -76,6 +76,7 @@ class RichRenderer extends AbstractRenderer
         'table' => Rich\TablePlugin::class,
     ];
 
+    /** @psalm-var array<string, list<callable>> */
     public static array $pre_render_sources = [
         'script' => [
             [self::class, 'renderJs'],

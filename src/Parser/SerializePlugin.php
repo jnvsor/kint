@@ -93,6 +93,7 @@ class SerializePlugin extends AbstractPlugin implements PluginCompleteInterface
             $data->flags |= AbstractValue::FLAG_BLACKLIST;
         } else {
             // Suppress warnings on unserializeable variable
+            /** @psalm-var mixed $data */
             $data = @\unserialize($trimmed, $options);
 
             if (false === $data && 'b:0;' !== \substr($trimmed, 0, 4)) {

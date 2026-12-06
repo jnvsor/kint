@@ -51,6 +51,7 @@ use Kint\Value\UninitializedValue;
 use Kint\Value\UnknownValue;
 use Kint\Value\VirtualValue;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionObject;
 use ReflectionProperty;
 use ReflectionReference;
@@ -140,7 +141,7 @@ class Parser
      */
     public function parse(mixed &$var, ContextInterface $c): AbstractValue
     {
-        $type = \strtolower(\gettype($var));
+        $type = \gettype($var);
 
         if ($v = $this->applyPluginsBegin($var, $c, $type)) {
             return $v;
@@ -152,7 +153,7 @@ class Parser
             case 'boolean':
             case 'double':
             case 'integer':
-            case 'null':
+            case 'NULL':
                 return $this->parseFixedWidth($var, $c);
             case 'object':
                 return $this->parseObject($var, $c);
@@ -271,6 +272,10 @@ class Parser
         $contents = [];
         $parentRef = ReflectionReference::fromArrayElement([&$var], 0)->getId();
 
+        /**
+         * @psalm-var array $var
+         * Psalm #18640
+         */
         if (isset($this->array_ref_stack[$parentRef])) {
             $array = new ArrayValue($c, $size, $contents);
             $array->flags |= AbstractValue::FLAG_RECURSION;
@@ -316,6 +321,8 @@ class Parser
     }
 
     /**
+     * @psalm-param ReflectionClass<*> $r
+     *
      * @psalm-return ReflectionProperty[]
      */
     private function getPropsOrdered(ReflectionClass $r): array
@@ -430,6 +437,12 @@ class Parser
                             $child->access_set = ClassDeclaredContext::ACCESS_PRIVATE;
                         }
 
+                        /**
+                         * @psalm-var ReflectionMethod[] $hooks
+                         * getHooks is discluded because of the min PHP version 8.1. The error about
+                         * the missing method is lowered to info level by our plugin but the type is
+                         * still missing.
+                         */
                         $hooks = $rprop->getHooks();
                         if (isset($hooks['get'])) {
                             $child->hooks |= PropertyContext::HOOK_GET;
