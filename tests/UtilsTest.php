@@ -72,103 +72,6 @@ class UtilsTest extends KintTestCase
         $this->assertTrue($u->isPrivate());
     }
 
-    public function humanReadableBytesProvider()
-    {
-        return [
-            '-1 byte' => [
-                -1,
-                [
-                    'value' => -1.0,
-                    'unit' => 'B',
-                ],
-            ],
-            '0 bytes' => [
-                0,
-                [
-                    'value' => 0.0,
-                    'unit' => 'B',
-                ],
-            ],
-            '1 byte' => [
-                1,
-                [
-                    'value' => 1.0,
-                    'unit' => 'B',
-                ],
-            ],
-            '<1 k' => [
-                1023,
-                [
-                    'value' => 1023.0,
-                    'unit' => 'B',
-                ],
-            ],
-            '1 k' => [
-                1024,
-                [
-                    'value' => 1.0,
-                    'unit' => 'KB',
-                ],
-            ],
-            '<1 meg' => [
-                \pow(2, 20) - 1,
-                [
-                    'value' => 1.0,
-                    'unit' => 'MB',
-                ],
-            ],
-            '1 meg' => [
-                \pow(2, 20),
-                [
-                    'value' => 1.0,
-                    'unit' => 'MB',
-                ],
-            ],
-            '<1 gig' => [
-                \pow(2, 30) - 1,
-                [
-                    'value' => 1.0,
-                    'unit' => 'GB',
-                ],
-            ],
-            '1 gig' => [
-                \pow(2, 30),
-                [
-                    'value' => 1.0,
-                    'unit' => 'GB',
-                ],
-            ],
-            '<1 tig' => [
-                \pow(2, 40) - 1,
-                [
-                    'value' => 1.0,
-                    'unit' => 'TB',
-                ],
-            ],
-            '1 tig' => [
-                \pow(2, 40),
-                [
-                    'value' => 1.0,
-                    'unit' => 'TB',
-                ],
-            ],
-            '>1 tig' => [
-                \pow(2, 50),
-                [
-                    'value' => 1024.0,
-                    'unit' => 'TB',
-                ],
-            ],
-            'halfway' => [
-                15000,
-                [
-                    'value' => \round(15000 / 1024, 1),
-                    'unit' => 'KB',
-                ],
-            ],
-        ];
-    }
-
     /**
      * @covers \Kint\Utils::getHumanReadableBytes
      *
@@ -180,47 +83,6 @@ class UtilsTest extends KintTestCase
     public function testGetHumanReadableBytes($input, $expect)
     {
         $this->assertSame($expect, Utils::getHumanReadableBytes($input));
-    }
-
-    public function arrayProvider()
-    {
-        return [
-            'sequential array' => [
-                [1, 2, 3],
-                true,
-                false,
-            ],
-            'explicit sequential array' => [
-                [0 => 1, 1 => 2, 2 => 3],
-                true,
-                false,
-            ],
-            'arrays start at 1' => [
-                [1 => 1, 2 => 2, 3 => 3],
-                false,
-                false,
-            ],
-            'wrong order' => [
-                [0 => 1, 2 => 2, 1 => 3],
-                false,
-                false,
-            ],
-            'string keys' => [
-                [0 => 1, 1 => 2, 'two' => 3],
-                false,
-                true,
-            ],
-            'string int keys' => [
-                ['0' => 1, '1' => 2, '2' => 3],
-                true,
-                false,
-            ],
-            'padded string int keys' => [
-                ['00' => 1, '01' => 2, '02' => 3],
-                false,
-                true,
-            ],
-        ];
     }
 
     /**
@@ -304,54 +166,6 @@ class UtilsTest extends KintTestCase
         $this->assertSame([], Utils::composerGetExtras('kint'));
     }
 
-    public function traceProvider()
-    {
-        $bt = \debug_backtrace();
-        $bad_bt_1 = $bt;
-        $bad_bt_1[0]['test'] = 'woot';
-        $bad_bt_2 = $bt;
-        $bad_bt_2[0]['function'] = 1234;
-        $bad_bt_3 = $bt;
-        $bad_bt_3[0]['class'] = 'woot_doesnt_exist';
-
-        return [
-            'empty' => [
-                'trace' => [],
-                'expect' => false,
-            ],
-            'backtrace' => [
-                'trace' => $bt,
-                'expect' => true,
-            ],
-            'bad backtrace, extra key' => [
-                'trace' => $bad_bt_1,
-                'expect' => false,
-            ],
-            'bad backtrace, wrong type' => [
-                'trace' => $bad_bt_2,
-                'expect' => false,
-            ],
-            'bad backtrace, nonexistent class' => [
-                'trace' => $bad_bt_3,
-                'expect' => false,
-            ],
-            'mythical' => [
-                'trace' => [
-                    [
-                        'function' => 'mythical_internal_function_with_no_args_that_results_in_a_backtrace',
-                        'file' => __FILE__,
-                        'line' => 1,
-                    ],
-                ],
-                'expect' => true,
-            ],
-            'normal array' => [
-                'trace' => [1, 2, 3],
-                'expect' => false,
-            ],
-        ];
-    }
-
     /**
      * @dataProvider traceProvider
      *
@@ -362,49 +176,6 @@ class UtilsTest extends KintTestCase
     public function testIsTrace(array $trace, $expected)
     {
         $this->assertSame($expected, Utils::isTrace($trace));
-    }
-
-    public function frameProvider()
-    {
-        return [
-            'function match' => [
-                'frame' => [
-                    'function' => 'testAWeirdFunctionName',
-                ],
-                'matches' => ['testaweirdfunctionname'],
-                'expected' => true,
-            ],
-            'function no match denormalized' => [
-                'frame' => [
-                    'function' => 'testAWeirdFunctionName',
-                ],
-                'matches' => ['testAWeirdFunctionName'],
-                'expected' => false,
-            ],
-            'function no match method' => [
-                'frame' => [
-                    'function' => 'testAWeirdFunctionName',
-                ],
-                'matches' => [['test', 'testaweirdfunctionname']],
-                'expected' => false,
-            ],
-            'method no match function' => [
-                'frame' => [
-                    'function' => 'testAWeirdFunctionName',
-                    'class' => 'test',
-                ],
-                'matches' => ['testAWeirdFunctionName'],
-                'expected' => false,
-            ],
-            'method match' => [
-                'frame' => [
-                    'function' => 'testAWeirdFunctionName',
-                    'class' => 'test',
-                ],
-                'matches' => [['test', 'testaweirdfunctionname']],
-                'expected' => true,
-            ],
-        ];
     }
 
     /**
@@ -449,37 +220,6 @@ class UtilsTest extends KintTestCase
         $this->assertSame($expected, Utils::normalizeAliases($input));
     }
 
-    public function truncateStringProvider()
-    {
-        return [
-            'standard string' => [
-                'input' => '123456789',
-                'expect' => '123...',
-                'length' => 6,
-            ],
-            'overclip' => [
-                'input' => '123456789',
-                'expect' => '12345...',
-                'length' => 8,
-            ],
-            'correct length' => [
-                'input' => '123456789',
-                'expect' => '123456789',
-                'length' => 9,
-            ],
-            'over length' => [
-                'input' => '123456789',
-                'expect' => '123456789',
-                'length' => 100,
-            ],
-            'under length' => [
-                'input' => '123456',
-                'expect' => '123',
-                'length' => 3,
-            ],
-        ];
-    }
-
     /**
      * @dataProvider truncateStringProvider
      *
@@ -492,62 +232,6 @@ class UtilsTest extends KintTestCase
     public function testTruncateString($input, $expect, $length)
     {
         $this->assertSame($expect, Utils::truncateString($input, $length));
-    }
-
-    public function phpNameProvider()
-    {
-        return [
-            'valid name' => [
-                'input' => 'asdf1234__asdf',
-                'expect' => true,
-            ],
-            'invalid name starts with number' => [
-                'input' => '1asdf1234__asdf',
-                'expect' => false,
-            ],
-            'invalid name contains dash' => [
-                'input' => 'asdf1234--asdf',
-                'expect' => false,
-            ],
-            'invalid name empty' => [
-                'input' => '',
-                'expect' => false,
-            ],
-            'invalid name space' => [
-                'input' => ' ',
-                'expect' => false,
-            ],
-        ];
-    }
-
-    public function phpNamespaceProvider()
-    {
-        return [
-            'valid namespace' => [
-                'input' => 'asdf1234__asdf\\asdf1234__asdf\\asdf1234__asdf',
-                'expect' => true,
-            ],
-            'valid namespace leading backslash' => [
-                'input' => '\\asdf1234__asdf\\asdf1234__asdf\\asdf1234__asdf',
-                'expect' => true,
-            ],
-            'invalid namespace part starts with number' => [
-                'input' => 'asdf1234__asdf\\1asdf1234__asdf\\asdf1234__asdf',
-                'expect' => false,
-            ],
-            'invalid namespace part contains dash' => [
-                'input' => 'asdf1234__asdf\\asdf1234--asdf\\asdf1234__asdf',
-                'expect' => false,
-            ],
-            'invalid namespace empty' => [
-                'input' => '',
-                'expect' => false,
-            ],
-            'invalid namespace space' => [
-                'input' => ' ',
-                'expect' => false,
-            ],
-        ];
     }
 
     /**
@@ -584,63 +268,6 @@ class UtilsTest extends KintTestCase
         }
 
         $this->assertSame('', Utils::errorSanitizeString(''));
-    }
-
-    public function blobProvider()
-    {
-        $encodings = [
-            'ASCII',
-            'UTF-8',
-            'SJIS',
-            'EUC-JP',
-        ];
-
-        $legacy = [
-            'Windows-1252',
-            'Windows-1251',
-        ];
-
-        $strings = [
-            'empty' => [
-                '',
-                'ASCII',
-            ],
-            'ASCII' => [
-                "The quick brown fox jumps<br>\r\n\tover the lazy dog",
-                'ASCII',
-            ],
-            'UTF-8' => [
-                "El zorro marrón rápido salta sobre<br>\r\n\tel perro perezoso",
-                'UTF-8',
-            ],
-            'SJIS' => [
-                \mb_convert_encoding("キント最強<br>\r\n\tASCII", 'SJIS', 'UTF-8'),
-                'SJIS',
-            ],
-            'EUC-JP' => [
-                \mb_convert_encoding("キント最強<br>\r\n\tASCII", 'EUC-JP', 'UTF-8'),
-                'EUC-JP',
-            ],
-            'yuck' => [
-                \mb_convert_encoding("El zorro marrón rápido salta sobre<br>\r\n\tel perro perezoso", 'Windows-1252', 'UTF-8'),
-                'Windows-1252',
-            ],
-            'also yuck' => [
-                \mb_convert_encoding('This here cyrillic привет Ќ', 'Windows-1251', 'UTF-8'),
-                'Windows-1251',
-            ],
-            'fail' => [
-                "The quick brown fox jumps<br>\r\n\tover the lazy dog\x90\x1b",
-                false,
-            ],
-        ];
-
-        foreach ($strings as $encoding => &$string) {
-            $string[] = $encodings;
-            $string[] = $legacy;
-        }
-
-        return $strings;
     }
 
     /**
@@ -764,7 +391,399 @@ class UtilsTest extends KintTestCase
         }
     }
 
-    public function pathProvider()
+    /**
+     * @dataProvider pathProvider
+     *
+     * @covers \Kint\Utils::shortenPath
+     */
+    public function testShortenPath(string $path, string $expect)
+    {
+        Utils::$path_aliases = [
+            KINT_DIR => '<kint>',
+            __DIR__.'/partialfo' => '<partialfolder>',
+            '' => '<Nothing!>',
+            __DIR__ => '<tests>',
+            KINT_DIR.'/tes' => '<tes>',
+            'C:\\windows\\system32' => '<system32>',
+        ];
+
+        $this->assertSame($expect, Utils::shortenPath($path));
+    }
+
+    public static function humanReadableBytesProvider()
+    {
+        return [
+            '-1 byte' => [
+                -1,
+                [
+                    'value' => -1.0,
+                    'unit' => 'B',
+                ],
+            ],
+            '0 bytes' => [
+                0,
+                [
+                    'value' => 0.0,
+                    'unit' => 'B',
+                ],
+            ],
+            '1 byte' => [
+                1,
+                [
+                    'value' => 1.0,
+                    'unit' => 'B',
+                ],
+            ],
+            '<1 k' => [
+                1023,
+                [
+                    'value' => 1023.0,
+                    'unit' => 'B',
+                ],
+            ],
+            '1 k' => [
+                1024,
+                [
+                    'value' => 1.0,
+                    'unit' => 'KB',
+                ],
+            ],
+            '<1 meg' => [
+                \pow(2, 20) - 1,
+                [
+                    'value' => 1.0,
+                    'unit' => 'MB',
+                ],
+            ],
+            '1 meg' => [
+                \pow(2, 20),
+                [
+                    'value' => 1.0,
+                    'unit' => 'MB',
+                ],
+            ],
+            '<1 gig' => [
+                \pow(2, 30) - 1,
+                [
+                    'value' => 1.0,
+                    'unit' => 'GB',
+                ],
+            ],
+            '1 gig' => [
+                \pow(2, 30),
+                [
+                    'value' => 1.0,
+                    'unit' => 'GB',
+                ],
+            ],
+            '<1 tig' => [
+                \pow(2, 40) - 1,
+                [
+                    'value' => 1.0,
+                    'unit' => 'TB',
+                ],
+            ],
+            '1 tig' => [
+                \pow(2, 40),
+                [
+                    'value' => 1.0,
+                    'unit' => 'TB',
+                ],
+            ],
+            '>1 tig' => [
+                \pow(2, 50),
+                [
+                    'value' => 1024.0,
+                    'unit' => 'TB',
+                ],
+            ],
+            'halfway' => [
+                15000,
+                [
+                    'value' => \round(15000 / 1024, 1),
+                    'unit' => 'KB',
+                ],
+            ],
+        ];
+    }
+
+    public static function arrayProvider()
+    {
+        return [
+            'sequential array' => [
+                [1, 2, 3],
+                true,
+                false,
+            ],
+            'explicit sequential array' => [
+                [0 => 1, 1 => 2, 2 => 3],
+                true,
+                false,
+            ],
+            'arrays start at 1' => [
+                [1 => 1, 2 => 2, 3 => 3],
+                false,
+                false,
+            ],
+            'wrong order' => [
+                [0 => 1, 2 => 2, 1 => 3],
+                false,
+                false,
+            ],
+            'string keys' => [
+                [0 => 1, 1 => 2, 'two' => 3],
+                false,
+                true,
+            ],
+            'string int keys' => [
+                ['0' => 1, '1' => 2, '2' => 3],
+                true,
+                false,
+            ],
+            'padded string int keys' => [
+                ['00' => 1, '01' => 2, '02' => 3],
+                false,
+                true,
+            ],
+        ];
+    }
+
+    public static function traceProvider()
+    {
+        $bt = \debug_backtrace();
+        $bad_bt_1 = $bt;
+        $bad_bt_1[0]['test'] = 'woot';
+        $bad_bt_2 = $bt;
+        $bad_bt_2[0]['function'] = 1234;
+        $bad_bt_3 = $bt;
+        $bad_bt_3[0]['class'] = 'woot_doesnt_exist';
+
+        return [
+            'empty' => [
+                'trace' => [],
+                'expected' => false,
+            ],
+            'backtrace' => [
+                'trace' => $bt,
+                'expected' => true,
+            ],
+            'bad backtrace, extra key' => [
+                'trace' => $bad_bt_1,
+                'expected' => false,
+            ],
+            'bad backtrace, wrong type' => [
+                'trace' => $bad_bt_2,
+                'expected' => false,
+            ],
+            'bad backtrace, nonexistent class' => [
+                'trace' => $bad_bt_3,
+                'expected' => false,
+            ],
+            'mythical' => [
+                'trace' => [
+                    [
+                        'function' => 'mythical_internal_function_with_no_args_that_results_in_a_backtrace',
+                        'file' => __FILE__,
+                        'line' => 1,
+                    ],
+                ],
+                'expected' => true,
+            ],
+            'normal array' => [
+                'trace' => [1, 2, 3],
+                'expected' => false,
+            ],
+        ];
+    }
+
+    public static function frameProvider()
+    {
+        return [
+            'function match' => [
+                'frame' => [
+                    'function' => 'testAWeirdFunctionName',
+                ],
+                'matches' => ['testaweirdfunctionname'],
+                'expected' => true,
+            ],
+            'function no match denormalized' => [
+                'frame' => [
+                    'function' => 'testAWeirdFunctionName',
+                ],
+                'matches' => ['testAWeirdFunctionName'],
+                'expected' => false,
+            ],
+            'function no match method' => [
+                'frame' => [
+                    'function' => 'testAWeirdFunctionName',
+                ],
+                'matches' => [['test', 'testaweirdfunctionname']],
+                'expected' => false,
+            ],
+            'method no match function' => [
+                'frame' => [
+                    'function' => 'testAWeirdFunctionName',
+                    'class' => 'test',
+                ],
+                'matches' => ['testAWeirdFunctionName'],
+                'expected' => false,
+            ],
+            'method match' => [
+                'frame' => [
+                    'function' => 'testAWeirdFunctionName',
+                    'class' => 'test',
+                ],
+                'matches' => [['test', 'testaweirdfunctionname']],
+                'expected' => true,
+            ],
+        ];
+    }
+
+    public static function truncateStringProvider()
+    {
+        return [
+            'standard string' => [
+                'input' => '123456789',
+                'expect' => '123...',
+                'length' => 6,
+            ],
+            'overclip' => [
+                'input' => '123456789',
+                'expect' => '12345...',
+                'length' => 8,
+            ],
+            'correct length' => [
+                'input' => '123456789',
+                'expect' => '123456789',
+                'length' => 9,
+            ],
+            'over length' => [
+                'input' => '123456789',
+                'expect' => '123456789',
+                'length' => 100,
+            ],
+            'under length' => [
+                'input' => '123456',
+                'expect' => '123',
+                'length' => 3,
+            ],
+        ];
+    }
+
+    public static function phpNameProvider()
+    {
+        return [
+            'valid name' => [
+                'input' => 'asdf1234__asdf',
+                'expect' => true,
+            ],
+            'invalid name starts with number' => [
+                'input' => '1asdf1234__asdf',
+                'expect' => false,
+            ],
+            'invalid name contains dash' => [
+                'input' => 'asdf1234--asdf',
+                'expect' => false,
+            ],
+            'invalid name empty' => [
+                'input' => '',
+                'expect' => false,
+            ],
+            'invalid name space' => [
+                'input' => ' ',
+                'expect' => false,
+            ],
+        ];
+    }
+
+    public static function phpNamespaceProvider()
+    {
+        return [
+            'valid namespace' => [
+                'input' => 'asdf1234__asdf\\asdf1234__asdf\\asdf1234__asdf',
+                'expect' => true,
+            ],
+            'valid namespace leading backslash' => [
+                'input' => '\\asdf1234__asdf\\asdf1234__asdf\\asdf1234__asdf',
+                'expect' => true,
+            ],
+            'invalid namespace part starts with number' => [
+                'input' => 'asdf1234__asdf\\1asdf1234__asdf\\asdf1234__asdf',
+                'expect' => false,
+            ],
+            'invalid namespace part contains dash' => [
+                'input' => 'asdf1234__asdf\\asdf1234--asdf\\asdf1234__asdf',
+                'expect' => false,
+            ],
+            'invalid namespace empty' => [
+                'input' => '',
+                'expect' => false,
+            ],
+            'invalid namespace space' => [
+                'input' => ' ',
+                'expect' => false,
+            ],
+        ];
+    }
+
+    public static function blobProvider()
+    {
+        $encodings = [
+            'ASCII',
+            'UTF-8',
+            'SJIS',
+            'EUC-JP',
+        ];
+
+        $legacy = [
+            'Windows-1252',
+            'Windows-1251',
+        ];
+
+        $strings = [
+            'empty' => [
+                '',
+                'ASCII',
+            ],
+            'ASCII' => [
+                "The quick brown fox jumps<br>\r\n\tover the lazy dog",
+                'ASCII',
+            ],
+            'UTF-8' => [
+                "El zorro marrón rápido salta sobre<br>\r\n\tel perro perezoso",
+                'UTF-8',
+            ],
+            'SJIS' => [
+                \mb_convert_encoding("キント最強<br>\r\n\tASCII", 'SJIS', 'UTF-8'),
+                'SJIS',
+            ],
+            'EUC-JP' => [
+                \mb_convert_encoding("キント最強<br>\r\n\tASCII", 'EUC-JP', 'UTF-8'),
+                'EUC-JP',
+            ],
+            'yuck' => [
+                \mb_convert_encoding("El zorro marrón rápido salta sobre<br>\r\n\tel perro perezoso", 'Windows-1252', 'UTF-8'),
+                'Windows-1252',
+            ],
+            'also yuck' => [
+                \mb_convert_encoding('This here cyrillic привет Ќ', 'Windows-1251', 'UTF-8'),
+                'Windows-1251',
+            ],
+            'fail' => [
+                "The quick brown fox jumps<br>\r\n\tover the lazy dog\x90\x1b",
+                false,
+            ],
+        ];
+
+        foreach ($strings as $encoding => &$string) {
+            $string[] = $encodings;
+            $string[] = $legacy;
+        }
+
+        return $strings;
+    }
+
+    public static function pathProvider()
     {
         $root_parent = '/'.\explode('/', __DIR__)[1];
 
@@ -905,24 +924,5 @@ class UtilsTest extends KintTestCase
         }
 
         return $tests;
-    }
-
-    /**
-     * @dataProvider pathProvider
-     *
-     * @covers \Kint\Utils::shortenPath
-     */
-    public function testShortenPath(string $path, string $expect)
-    {
-        Utils::$path_aliases = [
-            KINT_DIR => '<kint>',
-            __DIR__.'/partialfo' => '<partialfolder>',
-            '' => '<Nothing!>',
-            __DIR__ => '<tests>',
-            KINT_DIR.'/tes' => '<tes>',
-            'C:\\windows\\system32' => '<system32>',
-        ];
-
-        $this->assertSame($expect, Utils::shortenPath($path));
     }
 }

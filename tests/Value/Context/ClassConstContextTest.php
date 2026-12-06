@@ -36,7 +36,35 @@ use Kint\Value\Context\ClassDeclaredContext;
  */
 class ClassConstContextTest extends KintTestCase
 {
-    public function modifierProvider()
+    /**
+     * @dataProvider modifierProvider
+     *
+     * @covers \Kint\Value\Context\ClassConstContext::getModifiers
+     */
+    public function testGetModifiers(ClassConstContext $c, string $expect)
+    {
+        $this->assertSame($expect, $c->getModifiers());
+    }
+
+    /**
+     * @covers \Kint\Value\Context\ClassConstContext::getName
+     */
+    public function testGetName()
+    {
+        $c = new ClassConstContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
+        $this->assertSame('class::base', $c->getName());
+    }
+
+    /**
+     * @covers \Kint\Value\Context\ClassConstContext::getOperator
+     */
+    public function testGetOperator()
+    {
+        $c = new ClassConstContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
+        $this->assertSame('::', $c->getOperator());
+    }
+
+    public static function modifierProvider()
     {
         $pub_const_final = new ClassConstContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
         $pub_const_final->final = true;
@@ -65,33 +93,5 @@ class ClassConstContextTest extends KintTestCase
                 'final protected const',
             ],
         ];
-    }
-
-    /**
-     * @dataProvider modifierProvider
-     *
-     * @covers \Kint\Value\Context\ClassConstContext::getModifiers
-     */
-    public function testGetModifiers(ClassConstContext $c, string $expect)
-    {
-        $this->assertSame($expect, $c->getModifiers());
-    }
-
-    /**
-     * @covers \Kint\Value\Context\ClassConstContext::getName
-     */
-    public function testGetName()
-    {
-        $c = new ClassConstContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
-        $this->assertSame('class::base', $c->getName());
-    }
-
-    /**
-     * @covers \Kint\Value\Context\ClassConstContext::getOperator
-     */
-    public function testGetOperator()
-    {
-        $c = new ClassConstContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
-        $this->assertSame('::', $c->getOperator());
     }
 }

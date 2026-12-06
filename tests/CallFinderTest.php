@@ -34,7 +34,27 @@ use Kint\CallFinder;
  */
 class CallFinderTest extends KintTestCase
 {
-    public function sourceProvider()
+    /**
+     * @dataProvider sourceProvider
+     *
+     * @covers \Kint\CallFinder
+     *
+     * @param string $source
+     * @param int    $line
+     * @param string $function
+     */
+    public function testGetFunctionCalls($source, $line, $function, array $result)
+    {
+        $output = CallFinder::getFunctionCalls($source, $line, $function);
+
+        $this->assertCount(\count($result), $output);
+
+        foreach ($result as $index => $function) {
+            $this->assertEquals($function, $output[$index]);
+        }
+    }
+
+    public static function sourceProvider()
     {
         $data = [];
 
@@ -1995,25 +2015,5 @@ test(<<<EOF
         }
 
         return $data;
-    }
-
-    /**
-     * @dataProvider sourceProvider
-     *
-     * @covers \Kint\CallFinder
-     *
-     * @param string $source
-     * @param int    $line
-     * @param string $function
-     */
-    public function testGetFunctionCalls($source, $line, $function, array $result)
-    {
-        $output = CallFinder::getFunctionCalls($source, $line, $function);
-
-        $this->assertCount(\count($result), $output);
-
-        foreach ($result as $index => $function) {
-            $this->assertEquals($function, $output[$index]);
-        }
     }
 }
