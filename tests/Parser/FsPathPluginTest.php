@@ -74,48 +74,6 @@ class FsPathPluginTest extends KintTestCase
         $this->assertSame(Parser::TRIGGER_SUCCESS, $p->getTriggers());
     }
 
-    public function fsPathProvider()
-    {
-        return [
-            'standard path' => [
-                __FILE__,
-                true,
-            ],
-            'folder' => [
-                __DIR__,
-                true,
-            ],
-            'looooong' => [
-                __DIR__.\str_repeat('/testDirLink', 1000),
-                false,
-            ],
-            'string' => [
-                'This is just an ordinary string',
-                false,
-            ],
-            'url' => [
-                __DIR__.'?key=val',
-                false,
-            ],
-            'nonexistant' => [
-                __DIR__.'/404',
-                false,
-            ],
-            'slash' => [
-                '/',
-                false,
-            ],
-            'dot' => [
-                '.',
-                false,
-            ],
-            'nullinstring' => [
-                "/home/kint/invalid\0path/file.php",
-                false,
-            ],
-        ];
-    }
-
     /**
      * @covers \Kint\Parser\FsPathPlugin::parseComplete
      *
@@ -166,5 +124,47 @@ class FsPathPluginTest extends KintTestCase
         $obj = $p->parse($path, clone $b);
 
         $this->assertNull($obj->getRepresentation('splfileinfo'));
+    }
+
+    public static function fsPathProvider()
+    {
+        return [
+            'standard path' => [
+                __FILE__,
+                true,
+            ],
+            'folder' => [
+                __DIR__,
+                true,
+            ],
+            'looooong' => [
+                __DIR__.\str_repeat('/testDirLink', 1000),
+                false,
+            ],
+            'string' => [
+                'This is just an ordinary string',
+                false,
+            ],
+            'url' => [
+                __DIR__.'?key=val',
+                false,
+            ],
+            'nonexistant' => [
+                __DIR__.'/404',
+                false,
+            ],
+            'slash' => [
+                '/',
+                false,
+            ],
+            'dot' => [
+                '.',
+                false,
+            ],
+            'nullinstring' => [
+                "/home/kint/invalid\0path/file.php",
+                false,
+            ],
+        ];
     }
 }

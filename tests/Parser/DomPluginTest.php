@@ -146,103 +146,6 @@ class DomPluginTest extends KintTestCase
         $this->assertSame(Parser::TRIGGER_BEGIN, $p->getTriggers());
     }
 
-    public function xmlProvider()
-    {
-        $old = new DOMDocument();
-        $old->loadXML(self::TEST_XML);
-
-        return [
-            'old dom' => [
-                $old,
-            ],
-            'new dom' => [
-                KINT_PHP84 ? XMLDocument::createFromString(self::TEST_XML) : null,
-            ],
-        ];
-    }
-
-    public function xmlNsProvider()
-    {
-        $old = new DOMDocument();
-        $old->loadXML(self::TEST_XML_NS);
-
-        return [
-            'old dom' => [
-                $old,
-            ],
-            'new dom' => [
-                KINT_PHP84 ? XMLDocument::createFromString(self::TEST_XML_NS) : null,
-            ],
-        ];
-    }
-
-    public function htmlProvider()
-    {
-        $old = new DOMDocument();
-        $old->loadXML(self::OLD_TEST_HTML);
-
-        return [
-            'old dom' => [
-                $old,
-            ],
-            'new dom' => [
-                KINT_PHP84 ? HTMLDocument::createFromString(self::TEST_HTML) : null,
-            ],
-        ];
-    }
-
-    public function nodePropsProvider()
-    {
-        if (KINT_PHP84) {
-            $xml = XMLDocument::createFromString(self::TEST_XML);
-            $html = HTMLDocument::createFromString(self::TEST_HTML);
-        }
-
-        $old_xml = new DOMDocument();
-        $old_xml->loadXML(self::TEST_XML);
-        $old_html = new DOMDocument();
-        $old_html->loadXML(self::OLD_TEST_HTML);
-
-        return [
-            'new element' => [
-                KINT_PHP84 ? $xml->firstChild : null,
-            ],
-            'new xmldocument' => [
-                KINT_PHP84 ? $xml : null,
-            ],
-            'new htmldocument' => [
-                KINT_PHP84 ? $html : null,
-            ],
-            'new attr' => [
-                KINT_PHP84 ? $xml->firstChild->childNodes[1]->attributes[0] : null, // inner->attributes[0]
-            ],
-            'new text' => [
-                KINT_PHP84 ? $xml->firstChild->childNodes[1]->childNodes[1]->firstChild : null, // inner->firstChild
-            ],
-            'new comment' => [
-                KINT_PHP84 ? $xml->firstChild->childNodes[5]->childNodes[5] : null,
-            ],
-            'old element' => [
-                $old_xml->firstChild,
-            ],
-            'old xmldocument' => [
-                $old_xml,
-            ],
-            'old htmldocument' => [
-                $old_html,
-            ],
-            'old attr' => [
-                $old_xml->firstChild->childNodes[1]->attributes[0], // inner->attributes[0]
-            ],
-            'old text' => [
-                $old_xml->firstChild->childNodes[1]->childNodes[1]->firstChild, // inner->firstChild
-            ],
-            'old comment' => [
-                $old_xml->firstChild->childNodes[5]->childNodes[5],
-            ],
-        ];
-    }
-
     /**
      * @dataProvider nodePropsProvider
      *
@@ -1127,5 +1030,102 @@ class DomPluginTest extends KintTestCase
         $expected_props['ELEMENT_PROPS'] += $expected_props['NODE_PROPS'];
 
         return $expected_props;
+    }
+
+    public static function xmlProvider()
+    {
+        $old = new DOMDocument();
+        $old->loadXML(self::TEST_XML);
+
+        return [
+            'old dom' => [
+                $old,
+            ],
+            'new dom' => [
+                KINT_PHP84 ? XMLDocument::createFromString(self::TEST_XML) : null,
+            ],
+        ];
+    }
+
+    public static function xmlNsProvider()
+    {
+        $old = new DOMDocument();
+        $old->loadXML(self::TEST_XML_NS);
+
+        return [
+            'old dom' => [
+                $old,
+            ],
+            'new dom' => [
+                KINT_PHP84 ? XMLDocument::createFromString(self::TEST_XML_NS) : null,
+            ],
+        ];
+    }
+
+    public static function htmlProvider()
+    {
+        $old = new DOMDocument();
+        $old->loadXML(self::OLD_TEST_HTML);
+
+        return [
+            'old dom' => [
+                $old,
+            ],
+            'new dom' => [
+                KINT_PHP84 ? HTMLDocument::createFromString(self::TEST_HTML) : null,
+            ],
+        ];
+    }
+
+    public static function nodePropsProvider()
+    {
+        if (KINT_PHP84) {
+            $xml = XMLDocument::createFromString(self::TEST_XML);
+            $html = HTMLDocument::createFromString(self::TEST_HTML);
+        }
+
+        $old_xml = new DOMDocument();
+        $old_xml->loadXML(self::TEST_XML);
+        $old_html = new DOMDocument();
+        $old_html->loadXML(self::OLD_TEST_HTML);
+
+        return [
+            'new element' => [
+                KINT_PHP84 ? $xml->firstChild : null,
+            ],
+            'new xmldocument' => [
+                KINT_PHP84 ? $xml : null,
+            ],
+            'new htmldocument' => [
+                KINT_PHP84 ? $html : null,
+            ],
+            'new attr' => [
+                KINT_PHP84 ? $xml->firstChild->childNodes[1]->attributes[0] : null, // inner->attributes[0]
+            ],
+            'new text' => [
+                KINT_PHP84 ? $xml->firstChild->childNodes[1]->childNodes[1]->firstChild : null, // inner->firstChild
+            ],
+            'new comment' => [
+                KINT_PHP84 ? $xml->firstChild->childNodes[5]->childNodes[5] : null,
+            ],
+            'old element' => [
+                $old_xml->firstChild,
+            ],
+            'old xmldocument' => [
+                $old_xml,
+            ],
+            'old htmldocument' => [
+                $old_html,
+            ],
+            'old attr' => [
+                $old_xml->firstChild->childNodes[1]->attributes[0], // inner->attributes[0]
+            ],
+            'old text' => [
+                $old_xml->firstChild->childNodes[1]->childNodes[1]->firstChild, // inner->firstChild
+            ],
+            'old comment' => [
+                $old_xml->firstChild->childNodes[5]->childNodes[5],
+            ],
+        ];
     }
 }

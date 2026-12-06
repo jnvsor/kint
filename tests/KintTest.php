@@ -389,7 +389,55 @@ class KintTest extends KintTestCase
         $this->assertSame($props_array, $stash = Kint::getStatics());
     }
 
-    public function staticModeProvider()
+    /**
+     * @covers \Kint\Kint::createFromStatics
+     *
+     * @dataProvider staticModeProvider
+     *
+     * @param false|string $renderer_class
+     */
+    public function testCreateFromStatics(array $statics, $renderer_class)
+    {
+        $k = Kint::createFromStatics($statics);
+
+        if ($renderer_class) {
+            $this->assertSame($renderer_class, \get_class($k->getRenderer()));
+        } else {
+            $this->assertNull($k);
+        }
+    }
+
+    /**
+     * @covers \Kint\Kint::getBasesFromParamInfo
+     *
+     * @dataProvider baseProvider
+     *
+     * @param int $count
+     */
+    public function testGetBasesFromParamInfo(array $paraminfo, $count, array $expect)
+    {
+        $bases = Kint::getBasesFromParamInfo($paraminfo, $count);
+
+        $this->assertEquals($expect, $bases);
+    }
+
+    /**
+     * @dataProvider getCallInfoProvider
+     *
+     * @covers \Kint\Kint::getCallInfo
+     * @covers \Kint\Kint::getSingleCall
+     *
+     * @param array $aliases
+     * @param array $trace
+     * @param array $args
+     * @param array $expect
+     */
+    public function testGetCallInfo($aliases, $trace, $args, $expect)
+    {
+        $this->assertSame($expect, Kint::getCallInfo($aliases, $trace, $args));
+    }
+
+    public static function staticModeProvider()
     {
         return [
             'no options' => [
@@ -487,25 +535,7 @@ class KintTest extends KintTestCase
         ];
     }
 
-    /**
-     * @covers \Kint\Kint::createFromStatics
-     *
-     * @dataProvider staticModeProvider
-     *
-     * @param false|string $renderer_class
-     */
-    public function testCreateFromStatics(array $statics, $renderer_class)
-    {
-        $k = Kint::createFromStatics($statics);
-
-        if ($renderer_class) {
-            $this->assertSame($renderer_class, \get_class($k->getRenderer()));
-        } else {
-            $this->assertNull($k);
-        }
-    }
-
-    public function baseProvider()
+    public static function baseProvider()
     {
         $baseinfo = [
             'normal params' => [
@@ -666,21 +696,7 @@ class KintTest extends KintTestCase
         return $baseinfo;
     }
 
-    /**
-     * @covers \Kint\Kint::getBasesFromParamInfo
-     *
-     * @dataProvider baseProvider
-     *
-     * @param int $count
-     */
-    public function testGetBasesFromParamInfo(array $paraminfo, $count, array $expect)
-    {
-        $bases = Kint::getBasesFromParamInfo($paraminfo, $count);
-
-        $this->assertEquals($expect, $bases);
-    }
-
-    public function getCallInfoProvider()
+    public static function getCallInfoProvider()
     {
         $aliases = [
             ['kint', 'dump'],
@@ -1114,21 +1130,5 @@ class KintTest extends KintTestCase
         $data['trace with double associated unpack']['args'] = ['a' => 3, 'b' => 4, 'c' => 5];
 
         return $data;
-    }
-
-    /**
-     * @dataProvider getCallInfoProvider
-     *
-     * @covers \Kint\Kint::getCallInfo
-     * @covers \Kint\Kint::getSingleCall
-     *
-     * @param array $aliases
-     * @param array $trace
-     * @param array $args
-     * @param array $expect
-     */
-    public function testGetCallInfo($aliases, $trace, $args, $expect)
-    {
-        $this->assertSame($expect, Kint::getCallInfo($aliases, $trace, $args));
     }
 }

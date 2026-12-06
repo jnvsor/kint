@@ -54,7 +54,35 @@ class DateTimePluginTest extends KintTestCase
         $this->assertSame(Parser::TRIGGER_SUCCESS, $b->getTriggers());
     }
 
-    public function dateTimeProvider()
+    /**
+     * @covers \Kint\Parser\DateTimePlugin::parseComplete
+     * @covers \Kint\Value\DateTimeValue::getDisplayValue
+     *
+     * @dataProvider dateTimeProvider
+     */
+    public function testParse($dt, bool $expectedDt, ?string $expectedShort = null)
+    {
+        $p = new Parser();
+        $dtp = new DateTimePlugin($p);
+        $b = new BaseContext('$v');
+        $v = $dt;
+
+        $o = $p->parse($v, clone $b);
+
+        $this->assertNotInstanceOf(DateTimeValue::class, $o);
+
+        $p->addPlugin($dtp);
+        $o = $p->parse($v, clone $b);
+
+        if (!$expectedDt) {
+            $this->assertNotInstanceOf(DateTimeValue::class, $o);
+        } else {
+            $this->assertInstanceOf(DateTimeValue::class, $o);
+            $this->assertSame($expectedShort, $o->getDisplayValue());
+        }
+    }
+
+    public static function dateTimeProvider()
     {
         return [
             'dt' => [
@@ -96,33 +124,5 @@ class DateTimePluginTest extends KintTestCase
                 false,
             ],
         ];
-    }
-
-    /**
-     * @covers \Kint\Parser\DateTimePlugin::parseComplete
-     * @covers \Kint\Value\DateTimeValue::getDisplayValue
-     *
-     * @dataProvider dateTimeProvider
-     */
-    public function testParse($dt, bool $expectedDt, ?string $expectedShort = null)
-    {
-        $p = new Parser();
-        $dtp = new DateTimePlugin($p);
-        $b = new BaseContext('$v');
-        $v = $dt;
-
-        $o = $p->parse($v, clone $b);
-
-        $this->assertNotInstanceOf(DateTimeValue::class, $o);
-
-        $p->addPlugin($dtp);
-        $o = $p->parse($v, clone $b);
-
-        if (!$expectedDt) {
-            $this->assertNotInstanceOf(DateTimeValue::class, $o);
-        } else {
-            $this->assertInstanceOf(DateTimeValue::class, $o);
-            $this->assertSame($expectedShort, $o->getDisplayValue());
-        }
     }
 }

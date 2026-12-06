@@ -54,27 +54,6 @@ class CallableDefinitionRepresentationTest extends KintTestCase
         $this->assertSame('callable', $r->getHint());
     }
 
-    public function docstringTrimmedProvider()
-    {
-        return \array_map(function ($in) {
-            return [$in[0], $in[1], $in[4]];
-        }, $this->docstringProvider());
-    }
-
-    public function docstringWithoutCommentsProvider()
-    {
-        return \array_map(function ($in) {
-            return [$in[0], $in[2], $in[4]];
-        }, $this->docstringProvider());
-    }
-
-    public function docstringOneLineProvider()
-    {
-        return \array_map(function ($in) {
-            return [$in[0], $in[3], $in[4]];
-        }, $this->docstringProvider());
-    }
-
     /**
      * @covers \Kint\Value\Representation\CallableDefinitionRepresentation::getDocstringTrimmed
      *
@@ -133,7 +112,28 @@ class CallableDefinitionRepresentationTest extends KintTestCase
         $r = new CallableDefinitionRepresentation('filename', 123, "It's-a me, mario!");
     }
 
-    public function docstringProvider()
+    public static function docstringTrimmedProvider()
+    {
+        return \array_map(function ($in) {
+            return [$in[0], $in[1], $in[4]];
+        }, self::docstringProvider());
+    }
+
+    public static function docstringWithoutCommentsProvider()
+    {
+        return \array_map(function ($in) {
+            return [$in[0], $in[2], $in[4]];
+        }, self::docstringProvider());
+    }
+
+    public static function docstringOneLineProvider()
+    {
+        return \array_map(function ($in) {
+            return [$in[0], $in[3], $in[4]];
+        }, self::docstringProvider());
+    }
+
+    public static function docstringProvider()
     {
         return [
             'single line' => [

@@ -36,7 +36,43 @@ use Kint\Value\Context\PropertyContext;
  */
 class PropertyContextTest extends KintTestCase
 {
-    public function modifierProvider()
+    /**
+     * @dataProvider modifierProvider
+     *
+     * @covers \Kint\Value\Context\PropertyContext::getModifiers
+     */
+    public function testGetModifiers(PropertyContext $c, string $expect)
+    {
+        $this->assertSame($expect, $c->getModifiers());
+    }
+
+    /**
+     * @covers \Kint\Value\Context\PropertyContext::getHooks
+     */
+    public function testGetHooks()
+    {
+        $c = new PropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
+        $c->hook_set_type = 'KintTestTypeGoesHere';
+        $this->assertNull($c->getHooks());
+
+        $c->hooks = PropertyContext::HOOK_GET;
+        $this->assertSame('{ get; }', $c->getHooks());
+        $c->hooks = PropertyContext::HOOK_GET | PropertyContext::HOOK_GET_REF;
+        $this->assertSame('{ &get; }', $c->getHooks());
+        $c->hooks = PropertyContext::HOOK_SET;
+        $this->assertSame('{ set; }', $c->getHooks());
+        $c->hooks = PropertyContext::HOOK_SET | PropertyContext::HOOK_GET;
+        $this->assertSame('{ get; set; }', $c->getHooks());
+        $c->hooks = PropertyContext::HOOK_SET | PropertyContext::HOOK_GET | PropertyContext::HOOK_GET_REF;
+        $this->assertSame('{ &get; set; }', $c->getHooks());
+
+        $c->hooks = PropertyContext::HOOK_SET | PropertyContext::HOOK_SET_TYPE;
+        $this->assertSame('{ set(KintTestTypeGoesHere); }', $c->getHooks());
+        $c->hook_set_type = null;
+        $this->assertSame('{ set; }', $c->getHooks());
+    }
+
+    public static function modifierProvider()
     {
         $pub_ro = new PropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
         $pub_ro->readonly = true;
@@ -84,41 +120,5 @@ class PropertyContextTest extends KintTestCase
                 'protected private(set)',
             ],
         ];
-    }
-
-    /**
-     * @dataProvider modifierProvider
-     *
-     * @covers \Kint\Value\Context\PropertyContext::getModifiers
-     */
-    public function testGetModifiers(PropertyContext $c, string $expect)
-    {
-        $this->assertSame($expect, $c->getModifiers());
-    }
-
-    /**
-     * @covers \Kint\Value\Context\PropertyContext::getHooks
-     */
-    public function testGetHooks()
-    {
-        $c = new PropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
-        $c->hook_set_type = 'KintTestTypeGoesHere';
-        $this->assertNull($c->getHooks());
-
-        $c->hooks = PropertyContext::HOOK_GET;
-        $this->assertSame('{ get; }', $c->getHooks());
-        $c->hooks = PropertyContext::HOOK_GET | PropertyContext::HOOK_GET_REF;
-        $this->assertSame('{ &get; }', $c->getHooks());
-        $c->hooks = PropertyContext::HOOK_SET;
-        $this->assertSame('{ set; }', $c->getHooks());
-        $c->hooks = PropertyContext::HOOK_SET | PropertyContext::HOOK_GET;
-        $this->assertSame('{ get; set; }', $c->getHooks());
-        $c->hooks = PropertyContext::HOOK_SET | PropertyContext::HOOK_GET | PropertyContext::HOOK_GET_REF;
-        $this->assertSame('{ &get; set; }', $c->getHooks());
-
-        $c->hooks = PropertyContext::HOOK_SET | PropertyContext::HOOK_SET_TYPE;
-        $this->assertSame('{ set(KintTestTypeGoesHere); }', $c->getHooks());
-        $c->hook_set_type = null;
-        $this->assertSame('{ set; }', $c->getHooks());
     }
 }

@@ -36,7 +36,35 @@ use Kint\Value\Context\StaticPropertyContext;
  */
 class StaticPropertyContextTest extends KintTestCase
 {
-    public function modifierProvider()
+    /**
+     * @dataProvider modifierProvider
+     *
+     * @covers \Kint\Value\Context\StaticPropertyContext::getModifiers
+     */
+    public function testGetModifiers(StaticPropertyContext $c, string $expect)
+    {
+        $this->assertSame($expect, $c->getModifiers());
+    }
+
+    /**
+     * @covers \Kint\Value\Context\StaticPropertyContext::getName
+     */
+    public function testGetName()
+    {
+        $c = new StaticPropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
+        $this->assertSame('class::$base', $c->getName());
+    }
+
+    /**
+     * @covers \Kint\Value\Context\StaticPropertyContext::getOperator
+     */
+    public function testGetOperator()
+    {
+        $c = new StaticPropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
+        $this->assertSame('::', $c->getOperator());
+    }
+
+    public static function modifierProvider()
     {
         $pub_static_final = new StaticPropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
         $pub_static_final->final = true;
@@ -65,33 +93,5 @@ class StaticPropertyContextTest extends KintTestCase
                 'final protected static',
             ],
         ];
-    }
-
-    /**
-     * @dataProvider modifierProvider
-     *
-     * @covers \Kint\Value\Context\StaticPropertyContext::getModifiers
-     */
-    public function testGetModifiers(StaticPropertyContext $c, string $expect)
-    {
-        $this->assertSame($expect, $c->getModifiers());
-    }
-
-    /**
-     * @covers \Kint\Value\Context\StaticPropertyContext::getName
-     */
-    public function testGetName()
-    {
-        $c = new StaticPropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
-        $this->assertSame('class::$base', $c->getName());
-    }
-
-    /**
-     * @covers \Kint\Value\Context\StaticPropertyContext::getOperator
-     */
-    public function testGetOperator()
-    {
-        $c = new StaticPropertyContext('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
-        $this->assertSame('::', $c->getOperator());
     }
 }

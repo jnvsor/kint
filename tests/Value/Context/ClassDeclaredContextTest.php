@@ -40,7 +40,44 @@ use Kint\Value\Context\PropertyContext;
  */
 class ClassDeclaredContextTest extends KintTestCase
 {
-    public function isAccessibleProvider()
+    /**
+     * @dataProvider isAccessibleProvider
+     *
+     * @covers \Kint\Value\Context\ClassDeclaredContext::isAccessible
+     */
+    public function testIsAccessible(ClassDeclaredContext $prop, ?string $scope, bool $expected)
+    {
+        $this->assertSame($expected, $prop->isAccessible($scope));
+    }
+
+    /**
+     * @covers \Kint\Value\Context\ClassDeclaredContext::__construct
+     */
+    public function testConstruct()
+    {
+        $c = new PropertyContext('name', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
+        $this->assertSame(ClassDeclaredContext::ACCESS_PUBLIC, $c->access);
+    }
+
+    /**
+     * @covers \Kint\Value\Context\ClassDeclaredContext::getAccess
+     */
+    public function testGetAccess()
+    {
+        $c = new class('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC) extends ClassDeclaredContext {
+            public function getModifiers(): string
+            {
+                return $this->getAccess();
+            }
+        };
+        $this->assertSame('public', $c->getModifiers());
+        $c->access = ClassDeclaredContext::ACCESS_PROTECTED;
+        $this->assertSame('protected', $c->getModifiers());
+        $c->access = ClassDeclaredContext::ACCESS_PRIVATE;
+        $this->assertSame('private', $c->getModifiers());
+    }
+
+    public static function isAccessibleProvider()
     {
         $pub = new PropertyContext('name', TestClass::class, ClassDeclaredContext::ACCESS_PUBLIC);
         $pro = new PropertyContext('name', TestClass::class, ClassDeclaredContext::ACCESS_PROTECTED);
@@ -152,42 +189,5 @@ class ClassDeclaredContextTest extends KintTestCase
                 false,
             ],
         ];
-    }
-
-    /**
-     * @dataProvider isAccessibleProvider
-     *
-     * @covers \Kint\Value\Context\ClassDeclaredContext::isAccessible
-     */
-    public function testIsAccessible(ClassDeclaredContext $prop, ?string $scope, bool $expected)
-    {
-        $this->assertSame($expected, $prop->isAccessible($scope));
-    }
-
-    /**
-     * @covers \Kint\Value\Context\ClassDeclaredContext::__construct
-     */
-    public function testConstruct()
-    {
-        $c = new PropertyContext('name', 'class', ClassDeclaredContext::ACCESS_PUBLIC);
-        $this->assertSame(ClassDeclaredContext::ACCESS_PUBLIC, $c->access);
-    }
-
-    /**
-     * @covers \Kint\Value\Context\ClassDeclaredContext::getAccess
-     */
-    public function testGetAccess()
-    {
-        $c = new class('base', 'class', ClassDeclaredContext::ACCESS_PUBLIC) extends ClassDeclaredContext {
-            public function getModifiers(): string
-            {
-                return $this->getAccess();
-            }
-        };
-        $this->assertSame('public', $c->getModifiers());
-        $c->access = ClassDeclaredContext::ACCESS_PROTECTED;
-        $this->assertSame('protected', $c->getModifiers());
-        $c->access = ClassDeclaredContext::ACCESS_PRIVATE;
-        $this->assertSame('private', $c->getModifiers());
     }
 }

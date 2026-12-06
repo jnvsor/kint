@@ -60,127 +60,6 @@ class ClassMethodsPluginTest extends KintTestCase
         $this->assertSame(Parser::TRIGGER_SUCCESS, $p->getTriggers());
     }
 
-    public function expectedMethodsProvider()
-    {
-        $base_methods = [
-            'test1' => '$v->test1()',
-            'test9' => '$v->test9()',
-            'test5' => null,
-            'test11' => null,
-            'test3' => '$v->test3()',
-            MethodParentTestClass::class.'::__CONSTRUCT' => null,
-            MethodParentTestClass::class.'::test5' => null,
-            MethodParentTestClass::class.'::test7' => null,
-        ];
-        $base_static_methods = [
-            MethodChildTestClass::class.'::test2' => null,
-            MethodChildTestClass::class.'::test10' => null,
-            MethodChildTestClass::class.'::test6' => null,
-            MethodChildTestClass::class.'::test12' => null,
-            MethodParentTestClass::class.'::make' => null,
-            MethodParentTestClass::class.'::test4' => null,
-            MethodParentTestClass::class.'::test2' => null,
-            MethodParentTestClass::class.'::test6' => null,
-            MethodParentTestClass::class.'::test8' => null,
-        ];
-
-        $child_methods = $base_methods;
-        $child_methods['test5'] = '$v->test5()';
-        $child_methods['test11'] = '$v->test11()';
-
-        $parent_methods = $base_methods;
-        $parent_methods[MethodParentTestClass::class.'::__CONSTRUCT'] = 'new \\'.MethodChildTestClass::class.'()';
-        $parent_methods[MethodParentTestClass::class.'::test5'] = '$v->test5()';
-        $parent_methods[MethodParentTestClass::class.'::test7'] = '$v->test7()';
-
-        $empty_methods = $base_methods;
-        $empty_methods['test1'] = null;
-        $empty_methods['test9'] = null;
-        $empty_methods['test3'] = null;
-
-        $only_constructor_methods = $empty_methods;
-        $only_constructor_methods[MethodParentTestClass::class.'::__CONSTRUCT'] = 'new \\'.MethodChildTestClass::class.'()';
-
-        $reflection_methods = [];
-        $reflection_static_methods = [];
-        $r = new ReflectionClass(MethodChildTestClass::class);
-
-        do {
-            foreach ($r->getMethods() as $m) {
-                if ($m->isStatic()) {
-                    $reflection_static_methods[$m->class.'::'.$m->name] = null;
-                } elseif ($m->isPrivate()) {
-                    if (MethodChildTestClass::class !== $m->getDeclaringClass()->name) {
-                        $reflection_methods[$m->class.'::'.$m->name] = null;
-                    } else {
-                        $reflection_methods[$m->name] = null;
-                    }
-                } else {
-                    $reflection_methods[$m->name] = null;
-                }
-            }
-        } while ($r = $r->getParentClass());
-
-        return [
-            'no scope' => [
-                null,
-                true,
-                false,
-                '$v',
-                $base_methods,
-                $base_static_methods,
-            ],
-            'child scope' => [
-                MethodChildTestClass::class,
-                true,
-                false,
-                '$v',
-                $child_methods,
-                $base_static_methods,
-            ],
-            'parent scope' => [
-                MethodParentTestClass::class,
-                true,
-                false,
-                '$v',
-                $parent_methods,
-                $base_static_methods,
-            ],
-            'no show ap' => [
-                MethodParentTestClass::class,
-                false,
-                false,
-                '$v',
-                $empty_methods,
-                $base_static_methods,
-            ],
-            'no object ap' => [
-                MethodParentTestClass::class,
-                true,
-                false,
-                null,
-                $empty_methods,
-                $base_static_methods,
-            ],
-            'no object ap with show constructor' => [
-                MethodParentTestClass::class,
-                true,
-                true,
-                null,
-                $only_constructor_methods,
-                $base_static_methods,
-            ],
-            'reflection order' => [
-                null,
-                false,
-                false,
-                null,
-                $reflection_methods,
-                $reflection_static_methods,
-            ],
-        ];
-    }
-
     /**
      * @dataProvider expectedMethodsProvider
      *
@@ -330,5 +209,126 @@ class ClassMethodsPluginTest extends KintTestCase
         $cmp->parseComplete($v, $b, Parser::TRIGGER_SUCCESS);
 
         $this->assertNull($b->getRepresentation('methods'));
+    }
+
+    public static function expectedMethodsProvider()
+    {
+        $base_methods = [
+            'test1' => '$v->test1()',
+            'test9' => '$v->test9()',
+            'test5' => null,
+            'test11' => null,
+            'test3' => '$v->test3()',
+            MethodParentTestClass::class.'::__CONSTRUCT' => null,
+            MethodParentTestClass::class.'::test5' => null,
+            MethodParentTestClass::class.'::test7' => null,
+        ];
+        $base_static_methods = [
+            MethodChildTestClass::class.'::test2' => null,
+            MethodChildTestClass::class.'::test10' => null,
+            MethodChildTestClass::class.'::test6' => null,
+            MethodChildTestClass::class.'::test12' => null,
+            MethodParentTestClass::class.'::make' => null,
+            MethodParentTestClass::class.'::test4' => null,
+            MethodParentTestClass::class.'::test2' => null,
+            MethodParentTestClass::class.'::test6' => null,
+            MethodParentTestClass::class.'::test8' => null,
+        ];
+
+        $child_methods = $base_methods;
+        $child_methods['test5'] = '$v->test5()';
+        $child_methods['test11'] = '$v->test11()';
+
+        $parent_methods = $base_methods;
+        $parent_methods[MethodParentTestClass::class.'::__CONSTRUCT'] = 'new \\'.MethodChildTestClass::class.'()';
+        $parent_methods[MethodParentTestClass::class.'::test5'] = '$v->test5()';
+        $parent_methods[MethodParentTestClass::class.'::test7'] = '$v->test7()';
+
+        $empty_methods = $base_methods;
+        $empty_methods['test1'] = null;
+        $empty_methods['test9'] = null;
+        $empty_methods['test3'] = null;
+
+        $only_constructor_methods = $empty_methods;
+        $only_constructor_methods[MethodParentTestClass::class.'::__CONSTRUCT'] = 'new \\'.MethodChildTestClass::class.'()';
+
+        $reflection_methods = [];
+        $reflection_static_methods = [];
+        $r = new ReflectionClass(MethodChildTestClass::class);
+
+        do {
+            foreach ($r->getMethods() as $m) {
+                if ($m->isStatic()) {
+                    $reflection_static_methods[$m->class.'::'.$m->name] = null;
+                } elseif ($m->isPrivate()) {
+                    if (MethodChildTestClass::class !== $m->getDeclaringClass()->name) {
+                        $reflection_methods[$m->class.'::'.$m->name] = null;
+                    } else {
+                        $reflection_methods[$m->name] = null;
+                    }
+                } else {
+                    $reflection_methods[$m->name] = null;
+                }
+            }
+        } while ($r = $r->getParentClass());
+
+        return [
+            'no scope' => [
+                null,
+                true,
+                false,
+                '$v',
+                $base_methods,
+                $base_static_methods,
+            ],
+            'child scope' => [
+                MethodChildTestClass::class,
+                true,
+                false,
+                '$v',
+                $child_methods,
+                $base_static_methods,
+            ],
+            'parent scope' => [
+                MethodParentTestClass::class,
+                true,
+                false,
+                '$v',
+                $parent_methods,
+                $base_static_methods,
+            ],
+            'no show ap' => [
+                MethodParentTestClass::class,
+                false,
+                false,
+                '$v',
+                $empty_methods,
+                $base_static_methods,
+            ],
+            'no object ap' => [
+                MethodParentTestClass::class,
+                true,
+                false,
+                null,
+                $empty_methods,
+                $base_static_methods,
+            ],
+            'no object ap with show constructor' => [
+                MethodParentTestClass::class,
+                true,
+                true,
+                null,
+                $only_constructor_methods,
+                $base_static_methods,
+            ],
+            'reflection order' => [
+                null,
+                false,
+                false,
+                null,
+                $reflection_methods,
+                $reflection_static_methods,
+            ],
+        ];
     }
 }
