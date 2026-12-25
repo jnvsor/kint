@@ -13,7 +13,7 @@
     </enableExtensions>
 
     <stubs>
-        <file name="stubs/defines.phpstub" />
+        <file name="psalm/defines.phpstub" />
     </stubs>
 
     <projectFiles>
@@ -39,4 +39,8 @@
             </errorLevel>
         </UndefinedMethod>
     </issueHandlers>
+    <plugins>
+        <!-- Suppress include guarded PHP calls -->
+        <plugin filename="psalm/VersionGateSuppressor.php"/>
+    </plugins>
 </psalm>
