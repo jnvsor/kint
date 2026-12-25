@@ -64,6 +64,7 @@ class ClassMethodsPluginTest extends KintTestCase
      * @dataProvider expectedMethodsProvider
      *
      * @covers \Kint\Parser\ClassMethodsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassMethodsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassMethodsPlugin::getCachedMethods
      * @covers \Kint\Parser\ClassMethodsPlugin::getCachedStaticMethods
      */
@@ -122,6 +123,7 @@ class ClassMethodsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassMethodsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassMethodsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassMethodsPlugin::getCachedMethods
      * @covers \Kint\Parser\ClassMethodsPlugin::getCachedStaticMethods
      */
@@ -155,6 +157,7 @@ class ClassMethodsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassMethodsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassMethodsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassMethodsPlugin::getCachedMethods
      * @covers \Kint\Parser\ClassMethodsPlugin::getCachedStaticMethods
      */
@@ -210,6 +213,29 @@ class ClassMethodsPluginTest extends KintTestCase
         $cmp->parseComplete($v, $b, Parser::TRIGGER_SUCCESS);
 
         $this->assertNull($b->getRepresentation('methods'));
+    }
+
+    /**
+     * @covers \Kint\Parser\ClassMethodsPlugin::parseInstanceValue
+     */
+    public function testParseInstanceValue()
+    {
+        $p = new Parser(1);
+
+        $b = new BaseContext('$v');
+        $b->access_path = '$v';
+        $v = MethodChildTestClass::make();
+
+        $o = $p->parse($v, clone $b);
+
+        $plugin = new ClassMethodsPlugin($p);
+        $p->addPlugin($plugin);
+
+        $o2 = $plugin->parseInstanceValue(clone $o);
+
+        $this->assertNotSame($o, $o2);
+        $this->assertNull($o->getRepresentation('methods'));
+        $this->assertNotNull($o2->getRepresentation('methods'));
     }
 
     public static function expectedMethodsProvider()

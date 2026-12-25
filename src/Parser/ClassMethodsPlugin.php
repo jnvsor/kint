@@ -36,6 +36,7 @@ use Kint\Value\Representation\ContainerRepresentation;
 use ReflectionClass;
 use ReflectionMethod;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class ClassMethodsPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static bool $show_access_path = true;
@@ -77,6 +78,18 @@ class ClassMethodsPlugin extends AbstractPlugin implements PluginCompleteInterfa
             return $v;
         }
 
+        return $this->parseInstanceValue($v);
+    }
+
+    /**
+     * @psalm-template T of InstanceValue
+     *
+     * @psalm-param T $v
+     *
+     * @psalm-return T
+     */
+    public function parseInstanceValue(InstanceValue $v): InstanceValue
+    {
         $class = $v->getClassName();
         $scope = $this->getParser()->getCallerClass();
 

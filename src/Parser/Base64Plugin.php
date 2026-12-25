@@ -32,6 +32,7 @@ use Kint\Value\Context\BaseContext;
 use Kint\Value\Representation\ValueRepresentation;
 use Kint\Value\StringValue;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class Base64Plugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /**

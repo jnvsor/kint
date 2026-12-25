@@ -34,6 +34,7 @@ use Kint\Value\Context\BaseContext;
 use Kint\Value\Representation\ContainerRepresentation;
 use Kint\Value\Representation\ValueRepresentation;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class JsonPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

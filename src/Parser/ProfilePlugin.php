@@ -34,7 +34,12 @@ use Kint\Value\FixedWidthValue;
 use Kint\Value\Representation\ContainerRepresentation;
 use Kint\Value\Representation\ProfileRepresentation;
 
-/** @psalm-api */
+/**
+ * @psalm-api
+ *
+ * @psalm-implements PluginBeginInterface<mixed>
+ * @psalm-implements PluginCompleteInterface<mixed>
+ */
 class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, PluginCompleteInterface
 {
     /** @psalm-var array<int, int> */

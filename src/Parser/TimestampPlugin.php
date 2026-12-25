@@ -33,6 +33,7 @@ use Kint\Value\FixedWidthValue;
 use Kint\Value\Representation\StringRepresentation;
 use Kint\Value\StringValue;
 
+/** @psalm-implements PluginCompleteInterface<int|string> */
 class TimestampPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static array $blacklist = [

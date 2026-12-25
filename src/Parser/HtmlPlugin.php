@@ -38,6 +38,8 @@ use Kint\Value\Representation\ValueRepresentation;
  * @psalm-suppress MissingExtensionRequirement
  * This is checked in getTriggers and people
  * randomly calling this directly is out of scope
+ *
+ * @psalm-implements PluginCompleteInterface<string>
  */
 class HtmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 {

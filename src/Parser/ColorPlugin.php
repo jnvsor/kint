@@ -33,6 +33,7 @@ use Kint\Value\ColorValue;
 use Kint\Value\Representation\ColorRepresentation;
 use Kint\Value\StringValue;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class ColorPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

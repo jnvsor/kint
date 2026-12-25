@@ -31,6 +31,7 @@ use Kint\Value\AbstractValue;
 use Kint\Value\Representation\BinaryRepresentation;
 use Kint\Value\StringValue;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class BinaryPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

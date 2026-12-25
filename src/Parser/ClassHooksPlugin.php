@@ -37,6 +37,7 @@ use Kint\Value\Representation\ContainerRepresentation;
 use ReflectionMethod;
 use ReflectionProperty;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static bool $verbose = false;
@@ -60,12 +61,31 @@ class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
         return Parser::TRIGGER_SUCCESS;
     }
 
+    /**
+     * @psalm-template T of AbstractValue
+     *
+     * @psalm-param T $v
+     *
+     * @psalm-return T
+     */
     public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue
     {
         if (!$v instanceof InstanceValue) {
             return $v;
         }
 
+        return $this->parseInstanceValue($v);
+    }
+
+    /**
+     * @psalm-template T of InstanceValue
+     *
+     * @psalm-param T $v
+     *
+     * @psalm-return T
+     */
+    public function parseInstanceValue(InstanceValue $v): InstanceValue
+    {
         $props = $v->getRepresentation('properties');
 
         if (!$props instanceof ContainerRepresentation) {

@@ -31,6 +31,7 @@ use Kint\Value\AbstractValue;
 use Kint\Value\MicrotimeValue;
 use Kint\Value\Representation\MicrotimeRepresentation;
 
+/** @psalm-implements PluginCompleteInterface<float|string> */
 class MicrotimePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /** @psalm-var null|array{int, int} $last */

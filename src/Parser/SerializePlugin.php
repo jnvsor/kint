@@ -32,7 +32,11 @@ use Kint\Value\Context\BaseContext;
 use Kint\Value\Representation\ValueRepresentation;
 use Kint\Value\UninitializedValue;
 
-/** @psalm-api */
+/**
+ * @psalm-api
+ *
+ * @psalm-implements PluginCompleteInterface<string>
+ */
 class SerializePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /**

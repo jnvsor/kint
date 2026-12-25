@@ -67,6 +67,7 @@ class ClassStaticsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassStaticsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassStaticsPlugin::getStatics
      * @covers \Kint\Parser\ClassStaticsPlugin::buildStaticValue
      */
@@ -195,6 +196,7 @@ class ClassStaticsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassStaticsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassStaticsPlugin::getStatics
      * @covers \Kint\Parser\ClassStaticsPlugin::buildStaticValue
      */
@@ -221,6 +223,7 @@ class ClassStaticsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassStaticsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassStaticsPlugin::getCachedConstants
      * @covers \Kint\Parser\ClassStaticsPlugin::buildConstContext
      */
@@ -288,6 +291,7 @@ class ClassStaticsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassStaticsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassStaticsPlugin::getCachedConstants
      * @covers \Kint\Parser\ClassStaticsPlugin::buildConstContext
      */
@@ -315,6 +319,7 @@ class ClassStaticsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassStaticsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassStaticsPlugin::getCachedConstants
      * @covers \Kint\Parser\ClassStaticsPlugin::buildConstContext
      */
@@ -337,6 +342,7 @@ class ClassStaticsPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassStaticsPlugin::parseComplete
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
      * @covers \Kint\Parser\ClassStaticsPlugin::getCachedConstants
      * @covers \Kint\Parser\ClassStaticsPlugin::buildConstContext
      */
@@ -372,5 +378,30 @@ class ClassStaticsPluginTest extends KintTestCase
 
         $this->assertNull($b->getRepresentation('statics'));
         $this->assertNull($b->getRepresentation('constants'));
+    }
+
+    /**
+     * @covers \Kint\Parser\ClassStaticsPlugin::parseInstanceValue
+     */
+    public function testParseInstanceValue()
+    {
+        $p = new Parser(1);
+
+        $b = new BaseContext('$v');
+        $b->access_path = '$v';
+        $v = new Php74ChildTestClass();
+
+        $o = $p->parse($v, clone $b);
+
+        $plugin = new ClassStaticsPlugin($p);
+        $p->addPlugin($plugin);
+
+        $o2 = $plugin->parseInstanceValue(clone $o);
+
+        $this->assertNotSame($o, $o2);
+        $this->assertNull($o->getRepresentation('statics'));
+        $this->assertNull($o->getRepresentation('constants'));
+        $this->assertNotNull($o2->getRepresentation('statics'));
+        $this->assertNotNull($o2->getRepresentation('constants'));
     }
 }

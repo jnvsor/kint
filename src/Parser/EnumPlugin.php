@@ -33,6 +33,7 @@ use Kint\Value\EnumValue;
 use Kint\Value\Representation\ContainerRepresentation;
 use UnitEnum;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class EnumPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /** @psalm-var array<class-string, ContainerRepresentation> $cache */

@@ -30,7 +30,13 @@ namespace Kint\Parser;
 use Kint\Value\AbstractValue;
 use Kint\Value\Context\ContextInterface;
 
+/**
+ * @psalm-template T
+ */
 interface PluginBeginInterface extends PluginInterface
 {
+    /**
+     * @psalm-param T &$var
+     */
     public function parseBegin(mixed &$var, ContextInterface $c): ?AbstractValue;
 }

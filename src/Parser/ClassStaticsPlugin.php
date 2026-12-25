@@ -39,6 +39,7 @@ use ReflectionClassConstant;
 use ReflectionProperty;
 use UnitEnum;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class ClassStaticsPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /** @psalm-var array<class-string, array<0|1, array<AbstractValue>>> */
@@ -67,6 +68,18 @@ class ClassStaticsPlugin extends AbstractPlugin implements PluginCompleteInterfa
             return $v;
         }
 
+        return $this->parseInstanceValue($v);
+    }
+
+    /**
+     * @psalm-template T of InstanceValue
+     *
+     * @psalm-param T $v
+     *
+     * @psalm-return T
+     */
+    public function parseInstanceValue(InstanceValue $v): InstanceValue
+    {
         $deep = 0 === $this->getParser()->getDepthLimit();
 
         $r = new ReflectionClass($v->getClassName());

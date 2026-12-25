@@ -39,6 +39,7 @@ use Kint\Value\Context\ContextInterface;
 use Kint\Value\Representation\ValueRepresentation;
 use Throwable;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class XmlPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /**

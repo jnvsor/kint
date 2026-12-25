@@ -37,6 +37,7 @@ use Kint\Value\Representation\TableRepresentation;
 // and it's size anyway. Because ArrayLimitPlugin halts the parse on finding
 // a limit all other plugins including this one are stopped, so you cannot get
 // a tabular representation of an array that is longer than the limit.
+/** @psalm-implements PluginCompleteInterface<array> */
 class TablePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static int $max_width = 300;

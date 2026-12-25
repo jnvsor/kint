@@ -35,6 +35,7 @@ use SplFileInfo;
 use Stringable;
 use Throwable;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class ToStringPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /** @psalm-var class-string[] */

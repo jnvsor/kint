@@ -34,6 +34,7 @@ use Kint\Value\ThrowableValue;
 use RuntimeException;
 use Throwable;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class ThrowablePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

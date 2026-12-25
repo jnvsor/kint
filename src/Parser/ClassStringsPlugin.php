@@ -32,10 +32,12 @@ use Kint\Value\Context\BaseContext;
 use Kint\Value\InstanceValue;
 use ReflectionClass;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class ClassStringsPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static array $blacklist = [];
 
+    protected ClassHooksPlugin $hooks_plugin;
     protected ClassMethodsPlugin $methods_plugin;
     protected ClassStaticsPlugin $statics_plugin;
 
@@ -43,6 +45,7 @@ class ClassStringsPlugin extends AbstractPlugin implements PluginCompleteInterfa
     {
         parent::__construct($parser);
 
+        $this->hooks_plugin = new ClassHooksPlugin($parser);
         $this->methods_plugin = new ClassMethodsPlugin($parser);
         $this->statics_plugin = new ClassStaticsPlugin($parser);
     }
@@ -51,6 +54,7 @@ class ClassStringsPlugin extends AbstractPlugin implements PluginCompleteInterfa
     {
         parent::setParser($p);
 
+        $this->hooks_plugin->setParser($p);
         $this->methods_plugin->setParser($p);
         $this->statics_plugin->setParser($p);
     }
@@ -86,10 +90,12 @@ class ClassStringsPlugin extends AbstractPlugin implements PluginCompleteInterfa
         $fakeC = new BaseContext($c->getName());
         $fakeC->access_path = null;
         $fakeV = new InstanceValue($fakeC, $r->getName(), -1);
-        $fakeVar = null;
 
-        $fakeV = $this->methods_plugin->parseComplete($fakeVar, $fakeV, Parser::TRIGGER_SUCCESS);
-        $fakeV = $this->statics_plugin->parseComplete($fakeVar, $fakeV, Parser::TRIGGER_SUCCESS);
+        if (Parser::TRIGGER_NONE !== $this->hooks_plugin->getTriggers()) {
+            $fakeV = $this->hooks_plugin->parseInstanceValue($fakeV);
+        }
+        $fakeV = $this->methods_plugin->parseInstanceValue($fakeV);
+        $fakeV = $this->statics_plugin->parseInstanceValue($fakeV);
 
         foreach (['methods', 'static_methods', 'statics', 'constants'] as $rep) {
             if ($rep = $fakeV->getRepresentation($rep)) {

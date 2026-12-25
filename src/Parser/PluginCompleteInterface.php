@@ -30,11 +30,14 @@ namespace Kint\Parser;
 use Kint\Value\AbstractValue;
 
 /**
+ * @psalm-template T
+ *
  * @psalm-import-type ParserTrigger from Parser
  */
 interface PluginCompleteInterface extends PluginInterface
 {
     /**
+     * @psalm-param T &$var
      * @psalm-param ParserTrigger $trigger
      */
     public function parseComplete(mixed &$var, AbstractValue $v, int $trigger): AbstractValue;

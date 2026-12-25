@@ -35,6 +35,9 @@ use Kint\Value\Context\ContextInterface;
  * @psalm-import-type ParserTrigger from Parser
  *
  * @psalm-api
+ *
+ * @psalm-implements PluginBeginInterface<mixed>
+ * @psalm-implements PluginCompleteInterface<mixed>
  */
 class ProxyPlugin implements PluginBeginInterface, PluginCompleteInterface
 {

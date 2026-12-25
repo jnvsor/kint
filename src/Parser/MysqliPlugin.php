@@ -38,6 +38,8 @@ use mysqli;
  *
  * Due to the way mysqli is implemented in PHP, this will cause
  * warnings on certain mysqli objects if screaming is enabled.
+ *
+ * @psalm-implements PluginCompleteInterface<object>
  */
 class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
 {

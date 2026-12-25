@@ -57,6 +57,7 @@ use Kint\Value\StringValue;
 use LogicException;
 use ReflectionClass;
 
+/** @psalm-implements PluginBeginInterface<object> */
 class DomPlugin extends AbstractPlugin implements PluginBeginInterface
 {
     /**
@@ -197,6 +198,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
     /** @psalm-var array<class-string, array<string, bool>> cache of properties for getKnownProperties */
     protected static array $property_cache = [];
 
+    protected ClassHooksPlugin $hooks_plugin;
     protected ClassMethodsPlugin $methods_plugin;
     protected ClassStaticsPlugin $statics_plugin;
 
@@ -204,6 +206,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
     {
         parent::__construct($parser);
 
+        $this->hooks_plugin = new ClassHooksPlugin($parser);
         $this->methods_plugin = new ClassMethodsPlugin($parser);
         $this->statics_plugin = new ClassStaticsPlugin($parser);
     }
@@ -212,6 +215,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
     {
         parent::setParser($p);
 
+        $this->hooks_plugin->setParser($p);
         $this->methods_plugin->setParser($p);
         $this->statics_plugin->setParser($p);
     }
@@ -315,8 +319,11 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         }
 
         if (self::$verbose) {
-            $v = $this->methods_plugin->parseComplete($var, $v, Parser::TRIGGER_SUCCESS);
-            $v = $this->statics_plugin->parseComplete($var, $v, Parser::TRIGGER_SUCCESS);
+            if (Parser::TRIGGER_NONE !== $this->hooks_plugin->getTriggers()) {
+                $v = $this->hooks_plugin->parseInstanceValue($v);
+            }
+            $v = $this->methods_plugin->parseInstanceValue($v);
+            $v = $this->statics_plugin->parseInstanceValue($v);
         }
 
         if (0 === $var->length) {
@@ -427,8 +434,11 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         if (self::$verbose) {
             $v->addRepresentation(new ContainerRepresentation('Properties', $properties));
 
-            $v = $this->methods_plugin->parseComplete($var, $v, Parser::TRIGGER_SUCCESS);
-            $v = $this->statics_plugin->parseComplete($var, $v, Parser::TRIGGER_SUCCESS);
+            if (Parser::TRIGGER_NONE !== $this->hooks_plugin->getTriggers()) {
+                $v = $this->hooks_plugin->parseInstanceValue($v);
+            }
+            $v = $this->methods_plugin->parseInstanceValue($v);
+            $v = $this->statics_plugin->parseInstanceValue($v);
         }
 
         return $v;

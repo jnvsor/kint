@@ -33,6 +33,7 @@ use SplFileInfo;
 use TypeError;
 use ValueError;
 
+/** @psalm-implements PluginCompleteInterface<string> */
 class FsPathPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static array $blacklist = ['/', '.'];

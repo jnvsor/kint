@@ -31,6 +31,7 @@ use ArrayObject;
 use Kint\Value\AbstractValue;
 use Kint\Value\Context\ContextInterface;
 
+/** @psalm-implements PluginBeginInterface<object> */
 class ArrayObjectPlugin extends AbstractPlugin implements PluginBeginInterface
 {
     public function getTypes(): array

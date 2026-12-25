@@ -45,6 +45,7 @@ use SplFileObject;
 use Throwable;
 use Traversable;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class IteratorPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     /**

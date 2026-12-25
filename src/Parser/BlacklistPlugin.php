@@ -33,6 +33,7 @@ use Kint\Value\InstanceValue;
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
+/** @psalm-implements PluginBeginInterface<object> */
 class BlacklistPlugin extends AbstractPlugin implements PluginBeginInterface
 {
     /**

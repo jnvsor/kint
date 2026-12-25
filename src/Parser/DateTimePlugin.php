@@ -33,6 +33,7 @@ use Kint\Value\AbstractValue;
 use Kint\Value\DateTimeValue;
 use Kint\Value\InstanceValue;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class DateTimePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

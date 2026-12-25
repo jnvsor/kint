@@ -38,6 +38,7 @@ use Kint\Value\TraceFrameValue;
 use Kint\Value\TraceValue;
 use RuntimeException;
 
+/** @psalm-implements PluginCompleteInterface<array> */
 class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static array $blacklist = ['spl_autoload_call'];

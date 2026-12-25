@@ -35,6 +35,7 @@ use Kint\Value\Representation\ContainerRepresentation;
 use ReflectionFunction;
 use ReflectionReference;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class ClosurePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

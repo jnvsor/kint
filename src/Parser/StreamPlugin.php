@@ -33,6 +33,7 @@ use Kint\Value\ResourceValue;
 use Kint\Value\StreamValue;
 use TypeError;
 
+/** @psalm-implements PluginCompleteInterface<resource> */
 class StreamPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

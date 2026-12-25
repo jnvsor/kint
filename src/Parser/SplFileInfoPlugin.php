@@ -34,6 +34,7 @@ use Kint\Value\SplFileInfoValue;
 use SplFileInfo;
 use SplFileObject;
 
+/** @psalm-implements PluginCompleteInterface<object> */
 class SplFileInfoPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array

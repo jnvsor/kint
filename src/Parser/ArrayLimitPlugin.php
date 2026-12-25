@@ -37,6 +37,7 @@ use Kint\Value\Representation\ContainerRepresentation;
 use Kint\Value\Representation\ProfileRepresentation;
 use Kint\Value\Representation\ValueRepresentation;
 
+/** @psalm-implements PluginBeginInterface<array> */
 class ArrayLimitPlugin extends AbstractPlugin implements PluginBeginInterface
 {
     /**

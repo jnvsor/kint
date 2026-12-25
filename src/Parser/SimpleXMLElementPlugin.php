@@ -38,6 +38,7 @@ use Kint\Value\Representation\ValueRepresentation;
 use Kint\Value\SimpleXMLElementValue;
 use SimpleXMLElement;
 
+/** @psalm-implements PluginBeginInterface<object> */
 class SimpleXMLElementPlugin extends AbstractPlugin implements PluginBeginInterface
 {
     /**
@@ -106,7 +107,7 @@ class SimpleXMLElementPlugin extends AbstractPlugin implements PluginBeginInterf
         $x = new SimpleXMLElementValue($c, $var, $children, \strlen($toString) ? $toString : null);
 
         if (self::$verbose) {
-            $x = $this->methods_plugin->parseComplete($var, $x, Parser::TRIGGER_SUCCESS);
+            $x = $this->methods_plugin->parseInstanceValue($x);
         }
 
         if ($attributes) {

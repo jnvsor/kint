@@ -87,9 +87,9 @@ class Parser
     protected array $array_ref_stack = [];
     protected array $object_stack = [];
 
-    /** @psalm-var array<string, list<PluginBeginInterface>> */
+    /** @psalm-var array<string, list<PluginBeginInterface<mixed>>> */
     protected array $begin_plugins = [];
-    /** @psalm-var array<string, array<ParserTrigger, list<PluginCompleteInterface>>> */
+    /** @psalm-var array<string, array<ParserTrigger, list<PluginCompleteInterface<mixed>>>> */
     protected array $complete_plugins = [];
 
     /**
