@@ -130,6 +130,10 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
                     $profile = $value->getRepresentation('profiling');
                     $sub_complexity += $profile instanceof ProfileRepresentation ? $profile->complexity : 1;
                 }
+            } elseif ($rep instanceof ValueRepresentation) {
+                $value = $rep->getValue();
+                $profile = $value->getRepresentation('profiling');
+                $sub_complexity += $profile instanceof ProfileRepresentation ? $profile->complexity : 1;
             } else {
                 ++$sub_complexity;
             }
