@@ -51,4 +51,6 @@ if (!\defined('KINT_SKIP_HELPERS')) {
     \define('KINT_SKIP_HELPERS', false);
 }
 
-require_once __DIR__.'/init.php';
+(static function () {
+    require_once __DIR__.'/init.php';
+})();

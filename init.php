@@ -48,26 +48,21 @@ if (\version_compare(PHP_VERSION, '8.1') < 0) {
 \define('KINT_PHP86', \version_compare(PHP_VERSION, '8.6') >= 0);
 
 // Dynamic default settings
-if (\strlen((string) \ini_get('xdebug.file_link_format')) > 0) {
-    /** @psalm-var non-empty-string ini_get('xdebug.file_link_format') */
-    AbstractRenderer::$file_link_format = \ini_get('xdebug.file_link_format');
+$file_link_format = \ini_get('xdebug.file_link_format');
+if (\is_string($file_link_format) && \strlen($file_link_format) > 0) {
+    AbstractRenderer::$file_link_format = $file_link_format;
 }
-if (isset($_SERVER['DOCUMENT_ROOT']) && false === \strpos($_SERVER['DOCUMENT_ROOT'], "\0")) {
+
+$docroot = $_SERVER['DOCUMENT_ROOT'] ?? null;
+if (\is_string($docroot) && \strlen($docroot) && false === \strpos($docroot, "\0")) {
     Utils::$path_aliases = [
-        $_SERVER['DOCUMENT_ROOT'] => '<ROOT>',
+        $docroot => '<ROOT>',
     ];
 
     // Suppressed for unreadable document roots (related to open_basedir)
-    if (false !== @\realpath($_SERVER['DOCUMENT_ROOT'])) {
-        /**
-         * The phar may load this file in the global scope, so I don't want to
-         * declare variables here and pollute it. Suppress false positive errors
-         * instead.
-         *
-         * @psalm-suppress PossiblyInvalidArrayOffset
-         * @psalm-suppress InvalidPropertyAssignmentValue
-         */
-        Utils::$path_aliases[\realpath($_SERVER['DOCUMENT_ROOT'])] = '<ROOT>';
+    $docroot = @\realpath($docroot);
+    if (\is_string($docroot) && \strlen($docroot)) {
+        Utils::$path_aliases[$docroot] = '<ROOT>';
     }
 }
 
