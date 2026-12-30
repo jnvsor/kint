@@ -29,6 +29,7 @@ namespace Kint\Test\Value\Representation;
 
 use InvalidArgumentException;
 use Kint\Test\KintTestCase;
+use Kint\Value\Representation\ColorFormat;
 use Kint\Value\Representation\ColorRepresentation;
 
 /**
@@ -45,32 +46,32 @@ class ColorRepresentationTest extends KintTestCase
 
     /**
      * @covers \Kint\Value\Representation\ColorRepresentation::__construct
-     * @covers \Kint\Value\Representation\ColorRepresentation::getVariant
+     * @covers \Kint\Value\Representation\ColorRepresentation::getFormat
      * @covers \Kint\Value\Representation\ColorRepresentation::setValues
      * @covers \Kint\Value\Representation\ColorRepresentation::setValuesFromFunction
      * @covers \Kint\Value\Representation\ColorRepresentation::setValuesFromHex
      *
      * @dataProvider colorProvider
      *
-     * @param string   $input
-     * @param int      $r
-     * @param int      $g
-     * @param int      $b
-     * @param float    $a
-     * @param null|int $variant
+     * @param string      $input
+     * @param int         $r
+     * @param int         $g
+     * @param int         $b
+     * @param float       $a
+     * @param ColorFormat $format
      */
-    public function testConstruct($input, $r, $g, $b, $a, $variant)
+    public function testConstruct($input, $r, $g, $b, $a, $format)
     {
         $rep = new ColorRepresentation($input);
-        $this->assertSame($variant, $rep->getVariant());
+        $this->assertSame($format, $rep->getFormat());
 
-        $hex = $rep->getColor(ColorRepresentation::COLOR_HEX_6);
+        $hex = $rep->getColor(ColorFormat::HEX_6);
 
         $this->assertSame($r, \hexdec(\substr($hex, 1, 2)));
         $this->assertSame($g, \hexdec(\substr($hex, 3, 2)));
         $this->assertSame($b, \hexdec(\substr($hex, 5, 2)));
 
-        $alpha = $rep->getColor(ColorRepresentation::COLOR_HSLA);
+        $alpha = $rep->getColor(ColorFormat::HSLA);
         $alpha = \explode(',', \trim($alpha, ')'));
         $alpha = (float) \trim(\end($alpha));
 
@@ -163,33 +164,31 @@ class ColorRepresentationTest extends KintTestCase
     {
         $rep = new ColorRepresentation('#FEDC');
         $this->assertSame('#FEDC', $rep->getColor());
-        $this->assertNull($rep->getColor(ColorRepresentation::COLOR_NAME));
-        $this->assertSame('#FED', $rep->getColor(ColorRepresentation::COLOR_HEX_3));
-        $this->assertSame('#FFEEDD', $rep->getColor(ColorRepresentation::COLOR_HEX_6));
-        $this->assertSame('rgb(255, 238, 221, 0.8)', $rep->getColor(ColorRepresentation::COLOR_RGB));
-        $this->assertSame('rgba(255, 238, 221, 0.8)', $rep->getColor(ColorRepresentation::COLOR_RGBA));
-        $this->assertSame('hsl(30, 100%, 93%, 0.8)', $rep->getColor(ColorRepresentation::COLOR_HSL));
-        $this->assertSame('hsla(30, 100%, 93%, 0.8)', $rep->getColor(ColorRepresentation::COLOR_HSLA));
-        $this->assertSame('#FEDC', $rep->getColor(ColorRepresentation::COLOR_HEX_4));
-        $this->assertSame('#FFEEDDCC', $rep->getColor(ColorRepresentation::COLOR_HEX_8));
-        $this->assertNull($rep->getColor(12345));
+        $this->assertNull($rep->getColor(ColorFormat::NAME));
+        $this->assertSame('#FED', $rep->getColor(ColorFormat::HEX_3));
+        $this->assertSame('#FFEEDD', $rep->getColor(ColorFormat::HEX_6));
+        $this->assertSame('rgb(255, 238, 221, 0.8)', $rep->getColor(ColorFormat::RGB));
+        $this->assertSame('rgba(255, 238, 221, 0.8)', $rep->getColor(ColorFormat::RGBA));
+        $this->assertSame('hsl(30, 100%, 93%, 0.8)', $rep->getColor(ColorFormat::HSL));
+        $this->assertSame('hsla(30, 100%, 93%, 0.8)', $rep->getColor(ColorFormat::HSLA));
+        $this->assertSame('#FEDC', $rep->getColor(ColorFormat::HEX_4));
+        $this->assertSame('#FFEEDDCC', $rep->getColor(ColorFormat::HEX_8));
 
         $rep = new ColorRepresentation('#FED');
         $this->assertSame('#FED', $rep->getColor());
-        $this->assertNull($rep->getColor(ColorRepresentation::COLOR_NAME));
-        $this->assertSame('#FED', $rep->getColor(ColorRepresentation::COLOR_HEX_3));
-        $this->assertSame('#FFEEDD', $rep->getColor(ColorRepresentation::COLOR_HEX_6));
-        $this->assertSame('rgb(255, 238, 221)', $rep->getColor(ColorRepresentation::COLOR_RGB));
-        $this->assertSame('rgba(255, 238, 221, 1)', $rep->getColor(ColorRepresentation::COLOR_RGBA));
-        $this->assertSame('hsl(30, 100%, 93%)', $rep->getColor(ColorRepresentation::COLOR_HSL));
-        $this->assertSame('hsla(30, 100%, 93%, 1)', $rep->getColor(ColorRepresentation::COLOR_HSLA));
-        $this->assertSame('#FEDF', $rep->getColor(ColorRepresentation::COLOR_HEX_4));
-        $this->assertSame('#FFEEDDFF', $rep->getColor(ColorRepresentation::COLOR_HEX_8));
-        $this->assertNull($rep->getColor(12345));
+        $this->assertNull($rep->getColor(ColorFormat::NAME));
+        $this->assertSame('#FED', $rep->getColor(ColorFormat::HEX_3));
+        $this->assertSame('#FFEEDD', $rep->getColor(ColorFormat::HEX_6));
+        $this->assertSame('rgb(255, 238, 221)', $rep->getColor(ColorFormat::RGB));
+        $this->assertSame('rgba(255, 238, 221, 1)', $rep->getColor(ColorFormat::RGBA));
+        $this->assertSame('hsl(30, 100%, 93%)', $rep->getColor(ColorFormat::HSL));
+        $this->assertSame('hsla(30, 100%, 93%, 1)', $rep->getColor(ColorFormat::HSLA));
+        $this->assertSame('#FEDF', $rep->getColor(ColorFormat::HEX_4));
+        $this->assertSame('#FFEEDDFF', $rep->getColor(ColorFormat::HEX_8));
 
         $rep = new ColorRepresentation('rgba(1, 2, 3, 0.4)');
-        $this->assertNull($rep->getColor(ColorRepresentation::COLOR_HEX_3));
-        $this->assertNull($rep->getColor(ColorRepresentation::COLOR_HEX_4));
+        $this->assertNull($rep->getColor(ColorFormat::HEX_3));
+        $this->assertNull($rep->getColor(ColorFormat::HEX_4));
 
         $this->expectException(InvalidArgumentException::class);
         $rep = new ColorRepresentation("This isn't a color");
@@ -202,27 +201,27 @@ class ColorRepresentationTest extends KintTestCase
     {
         $rep = new ColorRepresentation('#FEDC');
         $this->assertTrue($rep->hasAlpha());
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_NAME));
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_HEX_3));
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_HEX_6));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_RGB));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HSL));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_RGBA));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HSLA));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HEX_4));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HEX_8));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::NAME));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::HEX_3));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::HEX_6));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::RGB));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HSL));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::RGBA));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HSLA));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HEX_4));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HEX_8));
 
         $rep = new ColorRepresentation('#FED');
         $this->assertFalse($rep->hasAlpha());
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_NAME));
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_HEX_3));
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_HEX_6));
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_RGB));
-        $this->assertFalse($rep->hasAlpha(ColorRepresentation::COLOR_HSL));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_RGBA));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HSLA));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HEX_4));
-        $this->assertTrue($rep->hasAlpha(ColorRepresentation::COLOR_HEX_8));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::NAME));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::HEX_3));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::HEX_6));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::RGB));
+        $this->assertFalse($rep->hasAlpha(ColorFormat::HSL));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::RGBA));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HSLA));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HEX_4));
+        $this->assertTrue($rep->hasAlpha(ColorFormat::HEX_8));
     }
 
     /**
@@ -328,7 +327,7 @@ class ColorRepresentationTest extends KintTestCase
                 0,
                 0,
                 1.0,
-                ColorRepresentation::COLOR_NAME,
+                ColorFormat::NAME,
             ],
             'name 2' => [
                 'fuchsia',
@@ -336,7 +335,7 @@ class ColorRepresentationTest extends KintTestCase
                 0,
                 0xFF,
                 1.0,
-                ColorRepresentation::COLOR_NAME,
+                ColorFormat::NAME,
             ],
             'name 3' => [
                 'BLUE',
@@ -344,7 +343,7 @@ class ColorRepresentationTest extends KintTestCase
                 0,
                 0xFF,
                 1.0,
-                ColorRepresentation::COLOR_NAME,
+                ColorFormat::NAME,
             ],
             'name 4' => [
                 ' white ',
@@ -352,7 +351,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0xFF,
                 1.0,
-                ColorRepresentation::COLOR_NAME,
+                ColorFormat::NAME,
             ],
             'name 5' => [
                 'transparent',
@@ -360,7 +359,7 @@ class ColorRepresentationTest extends KintTestCase
                 0,
                 0,
                 0.0,
-                ColorRepresentation::COLOR_NAME,
+                ColorFormat::NAME,
             ],
             'hex-3' => [
                 '#FED',
@@ -368,7 +367,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xEE,
                 0xDD,
                 1.0,
-                ColorRepresentation::COLOR_HEX_3,
+                ColorFormat::HEX_3,
             ],
             'hex-6' => [
                 '#F00BA8',
@@ -376,7 +375,7 @@ class ColorRepresentationTest extends KintTestCase
                 0x0B,
                 0xA8,
                 1.0,
-                ColorRepresentation::COLOR_HEX_6,
+                ColorFormat::HEX_6,
             ],
             'hex-6 leading nulls' => [
                 '#0000FF',
@@ -384,7 +383,7 @@ class ColorRepresentationTest extends KintTestCase
                 0x00,
                 0xFF,
                 1.0,
-                ColorRepresentation::COLOR_HEX_6,
+                ColorFormat::HEX_6,
             ],
             'rgb' => [
                 'rgb(123, 45, 67)',
@@ -392,7 +391,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 1.0,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'rgb alpha' => [
                 'rgb(123, 45, 67, 0.5)',
@@ -400,7 +399,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'rgb alpha truncated' => [
                 'rgb(123, 45, 67, .5)',
@@ -408,7 +407,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'rgb alpha percent' => [
                 'rgb(50%, 60%, 70%, 50%)',
@@ -416,7 +415,7 @@ class ColorRepresentationTest extends KintTestCase
                 153,
                 179,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'rgb alpha whitespace' => [
                 ' rgb ( 123 , 45 , 67 , 0.5 ) ',
@@ -424,7 +423,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'rgb uppercase' => [
                 'RGB(1, 2, 3)',
@@ -432,7 +431,7 @@ class ColorRepresentationTest extends KintTestCase
                 2,
                 3,
                 1.0,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'rgba' => [
                 'rgba(123, 45, 67, 0.5)',
@@ -440,7 +439,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGBA,
+                ColorFormat::RGBA,
             ],
             'rgba without alpha' => [
                 'rgba(123, 45, 67)',
@@ -448,7 +447,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 1.0,
-                ColorRepresentation::COLOR_RGBA,
+                ColorFormat::RGBA,
             ],
             'new rbg' => [
                 'rgb(123 45 67)',
@@ -456,7 +455,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 1.0,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'new rgb alpha' => [
                 'rgb(123 45 67 / 0.5)',
@@ -464,7 +463,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'new rgb alpha truncated' => [
                 'rgb(123 45 67 / .5)',
@@ -472,7 +471,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'new rgb alpha percent' => [
                 'rgb(50% 60% 70% / 50%)',
@@ -480,7 +479,7 @@ class ColorRepresentationTest extends KintTestCase
                 153,
                 179,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'new rgb alpha whitespace' => [
                 ' rgb ( 123 45 67 / 0.5 ) ',
@@ -488,7 +487,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'new rgb uppercase' => [
                 'RGB(1 2 3)',
@@ -496,7 +495,7 @@ class ColorRepresentationTest extends KintTestCase
                 2,
                 3,
                 1.0,
-                ColorRepresentation::COLOR_RGB,
+                ColorFormat::RGB,
             ],
             'new rgba' => [
                 'rgba(123 45 67 / 0.5)',
@@ -504,7 +503,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 0.5,
-                ColorRepresentation::COLOR_RGBA,
+                ColorFormat::RGBA,
             ],
             'new rgba without alpha' => [
                 'rgba(123 45 67)',
@@ -512,7 +511,7 @@ class ColorRepresentationTest extends KintTestCase
                 45,
                 67,
                 1.0,
-                ColorRepresentation::COLOR_RGBA,
+                ColorFormat::RGBA,
             ],
             'hsl' => [
                 'hsl(120, 100%, 50%)',
@@ -520,7 +519,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 1.0,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsl desaturate' => [
                 'hsl(120, 50%, 50%)',
@@ -528,7 +527,7 @@ class ColorRepresentationTest extends KintTestCase
                 191,
                 0x40,
                 1.0,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsl alpha' => [
                 'hsl(120, 100%, 50%, 0.35)',
@@ -536,7 +535,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 0.35,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsl alpha percent' => [
                 'hsl(120, 100%, 50%, 35%)',
@@ -544,7 +543,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 0.35,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsl alpha whitespace' => [
                 ' hsl ( 120 100% 50% / 0.35 ) ',
@@ -552,7 +551,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 0.35,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsl hue overflow' => [
                 'hsl(480, 100%, 50%)',
@@ -560,7 +559,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 1.0,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsl hue underflow' => [
                 'hsl(-240, 100%, 50%)',
@@ -568,7 +567,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 1.0,
-                ColorRepresentation::COLOR_HSL,
+                ColorFormat::HSL,
             ],
             'hsla' => [
                 'hsla(120, 100%, 50%, 35%)',
@@ -576,7 +575,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 0.35,
-                ColorRepresentation::COLOR_HSLA,
+                ColorFormat::HSLA,
             ],
             'hsla without alpha' => [
                 'hsla(120, 100%, 50%)',
@@ -584,7 +583,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xFF,
                 0,
                 1.0,
-                ColorRepresentation::COLOR_HSLA,
+                ColorFormat::HSLA,
             ],
             'hex-4' => [
                 '#FA84',
@@ -592,7 +591,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xAA,
                 0x88,
                 0x4 / 0xF,
-                ColorRepresentation::COLOR_HEX_4,
+                ColorFormat::HEX_4,
             ],
             'hex-8' => [
                 '#FEDCBA98',
@@ -600,7 +599,7 @@ class ColorRepresentationTest extends KintTestCase
                 0xDC,
                 0xBA,
                 0x98 / 0xFF,
-                ColorRepresentation::COLOR_HEX_8,
+                ColorFormat::HEX_8,
             ],
         ];
     }

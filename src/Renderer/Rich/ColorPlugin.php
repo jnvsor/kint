@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace Kint\Renderer\Rich;
 
 use Kint\Value\AbstractValue;
+use Kint\Value\Representation\ColorFormat;
 use Kint\Value\Representation\ColorRepresentation;
 use Kint\Value\Representation\RepresentationInterface;
 
@@ -45,7 +46,7 @@ class ColorPlugin extends AbstractPlugin implements TabPluginInterface, ValuePlu
 
         $header = $this->renderer->renderHeader($v);
         $header .= '<div class="kint-color-preview"><div style="background:';
-        $header .= $r->getColor(ColorRepresentation::COLOR_RGBA);
+        $header .= $r->getColor(ColorFormat::RGBA);
         $header .= '"></div></div>';
 
         $header = $this->renderer->renderHeaderWrapper($v->getContext(), (bool) \strlen($children), $header);
@@ -61,34 +62,34 @@ class ColorPlugin extends AbstractPlugin implements TabPluginInterface, ValuePlu
 
         $out = '';
 
-        if ($color = $r->getColor(ColorRepresentation::COLOR_NAME)) {
+        if ($color = $r->getColor(ColorFormat::NAME)) {
             $out .= '<dfn>'.$color."</dfn>\n";
         }
-        if ($color = $r->getColor(ColorRepresentation::COLOR_HEX_3)) {
+        if ($color = $r->getColor(ColorFormat::HEX_3)) {
             $out .= '<dfn>'.$color."</dfn>\n";
         }
-        if ($color = $r->getColor(ColorRepresentation::COLOR_HEX_6)) {
+        if ($color = $r->getColor(ColorFormat::HEX_6)) {
             $out .= '<dfn>'.$color."</dfn>\n";
         }
 
         if ($r->hasAlpha()) {
-            if ($color = $r->getColor(ColorRepresentation::COLOR_HEX_4)) {
+            if ($color = $r->getColor(ColorFormat::HEX_4)) {
                 $out .= '<dfn>'.$color."</dfn>\n";
             }
-            if ($color = $r->getColor(ColorRepresentation::COLOR_HEX_8)) {
+            if ($color = $r->getColor(ColorFormat::HEX_8)) {
                 $out .= '<dfn>'.$color."</dfn>\n";
             }
-            if ($color = $r->getColor(ColorRepresentation::COLOR_RGBA)) {
+            if ($color = $r->getColor(ColorFormat::RGBA)) {
                 $out .= '<dfn>'.$color."</dfn>\n";
             }
-            if ($color = $r->getColor(ColorRepresentation::COLOR_HSLA)) {
+            if ($color = $r->getColor(ColorFormat::HSLA)) {
                 $out .= '<dfn>'.$color."</dfn>\n";
             }
         } else {
-            if ($color = $r->getColor(ColorRepresentation::COLOR_RGB)) {
+            if ($color = $r->getColor(ColorFormat::RGB)) {
                 $out .= '<dfn>'.$color."</dfn>\n";
             }
-            if ($color = $r->getColor(ColorRepresentation::COLOR_HSL)) {
+            if ($color = $r->getColor(ColorFormat::HSL)) {
                 $out .= '<dfn>'.$color."</dfn>\n";
             }
         }

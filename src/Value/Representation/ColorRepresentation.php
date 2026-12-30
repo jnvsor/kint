@@ -32,16 +32,6 @@ use LogicException;
 
 class ColorRepresentation extends AbstractRepresentation
 {
-    public const COLOR_NAME = 1;
-    public const COLOR_HEX_3 = 2;
-    public const COLOR_HEX_6 = 3;
-    public const COLOR_RGB = 4;
-    public const COLOR_RGBA = 5;
-    public const COLOR_HSL = 6;
-    public const COLOR_HSLA = 7;
-    public const COLOR_HEX_4 = 8;
-    public const COLOR_HEX_8 = 9;
-
     /** @psalm-var array<truthy-string, truthy-string> */
     public static array $color_map = [
         'aliceblue' => 'f0f8ff',
@@ -201,8 +191,7 @@ class ColorRepresentation extends AbstractRepresentation
     protected int $g;
     protected int $b;
     protected float $a;
-    /** @psalm-var self::COLOR_* */
-    protected int $variant;
+    protected ColorFormat $format;
 
     public function __construct(string $value)
     {
@@ -215,32 +204,24 @@ class ColorRepresentation extends AbstractRepresentation
         return 'color';
     }
 
-    /**
-     * @psalm-api
-     *
-     * @psalm-return self::COLOR_*
-     */
-    public function getVariant(): int
+    /** @psalm-api */
+    public function getFormat(): ColorFormat
     {
-        return $this->variant;
+        return $this->format;
     }
 
-    /**
-     * @psalm-param self::COLOR_* $variant
-     *
-     * @psalm-return ?truthy-string
-     */
-    public function getColor(?int $variant = null): ?string
+    /** @psalm-return ?truthy-string */
+    public function getColor(?ColorFormat $format = null): ?string
     {
-        $variant ??= $this->variant;
+        $format ??= $this->format;
 
-        switch ($variant) {
-            case self::COLOR_NAME:
+        switch ($format) {
+            case ColorFormat::NAME:
                 $hex = \sprintf('%02x%02x%02x', $this->r, $this->g, $this->b);
                 $hex_alpha = \sprintf('%02x%02x%02x%02x', $this->r, $this->g, $this->b, \round($this->a * 0xFF));
 
                 return \array_search($hex, self::$color_map, true) ?: \array_search($hex_alpha, self::$color_map, true) ?: null;
-            case self::COLOR_HEX_3:
+            case ColorFormat::HEX_3:
                 if (0 === $this->r % 0x11 && 0 === $this->g % 0x11 && 0 === $this->b % 0x11) {
                     /** @psalm-var truthy-string */
                     return \sprintf(
@@ -252,10 +233,10 @@ class ColorRepresentation extends AbstractRepresentation
                 }
 
                 return null;
-            case self::COLOR_HEX_6:
+            case ColorFormat::HEX_6:
                 /** @psalm-var truthy-string */
                 return \sprintf('#%02X%02X%02X', $this->r, $this->g, $this->b);
-            case self::COLOR_RGB:
+            case ColorFormat::RGB:
                 if (1.0 === $this->a) {
                     /** @psalm-var truthy-string */
                     return \sprintf('rgb(%d, %d, %d)', $this->r, $this->g, $this->b);
@@ -263,10 +244,10 @@ class ColorRepresentation extends AbstractRepresentation
 
                 /** @psalm-var truthy-string */
                 return \sprintf('rgb(%d, %d, %d, %s)', $this->r, $this->g, $this->b, \round($this->a, 4));
-            case self::COLOR_RGBA:
+            case ColorFormat::RGBA:
                 /** @psalm-var truthy-string */
                 return \sprintf('rgba(%d, %d, %d, %s)', $this->r, $this->g, $this->b, \round($this->a, 4));
-            case self::COLOR_HSL:
+            case ColorFormat::HSL:
                 $val = self::rgbToHsl($this->r, $this->g, $this->b);
                 $val[1] = \round($val[1] * 100);
                 $val[2] = \round($val[2] * 100);
@@ -277,14 +258,14 @@ class ColorRepresentation extends AbstractRepresentation
 
                 /** @psalm-var truthy-string */
                 return \sprintf('hsl(%d, %d%%, %d%%, %s)', $val[0], $val[1], $val[2], \round($this->a, 4));
-            case self::COLOR_HSLA:
+            case ColorFormat::HSLA:
                 $val = self::rgbToHsl($this->r, $this->g, $this->b);
                 $val[1] = \round($val[1] * 100);
                 $val[2] = \round($val[2] * 100);
 
                 /** @psalm-var truthy-string */
                 return \sprintf('hsla(%d, %d%%, %d%%, %s)', $val[0], $val[1], $val[2], \round($this->a, 4));
-            case self::COLOR_HEX_4:
+            case ColorFormat::HEX_4:
                 if (0 === $this->r % 0x11 && 0 === $this->g % 0x11 && 0 === $this->b % 0x11 && 0 === ((int) ($this->a * 255)) % 0x11) {
                     /** @psalm-var truthy-string */
                     return \sprintf(
@@ -298,27 +279,25 @@ class ColorRepresentation extends AbstractRepresentation
 
                 return null;
 
-            case self::COLOR_HEX_8:
+            case ColorFormat::HEX_8:
                 /** @psalm-var truthy-string */
                 return \sprintf('#%02X%02X%02X%02X', $this->r, $this->g, $this->b, \round($this->a * 0xFF));
         }
-
-        return null;
     }
 
-    public function hasAlpha(?int $variant = null): bool
+    public function hasAlpha(?ColorFormat $format = null): bool
     {
-        $variant ??= $this->variant;
+        $format ??= $this->format;
 
-        switch ($variant) {
-            case self::COLOR_NAME:
-            case self::COLOR_RGB:
-            case self::COLOR_HSL:
+        switch ($format) {
+            case ColorFormat::NAME:
+            case ColorFormat::RGB:
+            case ColorFormat::HSL:
                 return \abs($this->a - 1) >= 0.0001;
-            case self::COLOR_RGBA:
-            case self::COLOR_HSLA:
-            case self::COLOR_HEX_4:
-            case self::COLOR_HEX_8:
+            case ColorFormat::RGBA:
+            case ColorFormat::HSLA:
+            case ColorFormat::HEX_4:
+            case ColorFormat::HEX_8:
                 return true;
             default:
                 return false;
@@ -330,25 +309,24 @@ class ColorRepresentation extends AbstractRepresentation
         $this->a = 1.0;
 
         $value = \strtolower(\trim($value));
-        // Find out which variant of color input it is
+        // Find out which format of color input it is
         if (isset(self::$color_map[$value])) {
             $this->setValuesFromHex(self::$color_map[$value]);
-            $variant = self::COLOR_NAME;
+            $format = ColorFormat::NAME;
         } elseif ('#' === $value[0]) {
-            $variant = $this->setValuesFromHex(\substr($value, 1));
+            $format = $this->setValuesFromHex(\substr($value, 1));
         } else {
-            $variant = $this->setValuesFromFunction($value);
+            $format = $this->setValuesFromFunction($value);
         }
 
         // If something has gone horribly wrong
         if ($this->r > 0xFF || $this->g > 0xFF || $this->b > 0xFF || $this->a > 1) {
             throw new LogicException('Something has gone wrong with color parsing'); // @codeCoverageIgnore
         }
-        $this->variant = $variant;
+        $this->format = $format;
     }
 
-    /** @psalm-return self::COLOR_* */
-    protected function setValuesFromHex(string $hex): int
+    protected function setValuesFromHex(string $hex): ColorFormat
     {
         if (!\ctype_xdigit($hex)) {
             throw new InvalidArgumentException('Hex color codes must be hexadecimal');
@@ -356,34 +334,34 @@ class ColorRepresentation extends AbstractRepresentation
 
         switch (\strlen($hex)) {
             case 3:
-                $variant = self::COLOR_HEX_3;
+                $format = ColorFormat::HEX_3;
                 break;
             case 6:
-                $variant = self::COLOR_HEX_6;
+                $format = ColorFormat::HEX_6;
                 break;
             case 4:
-                $variant = self::COLOR_HEX_4;
+                $format = ColorFormat::HEX_4;
                 break;
             case 8:
-                $variant = self::COLOR_HEX_8;
+                $format = ColorFormat::HEX_8;
                 break;
             default:
                 throw new InvalidArgumentException('Hex color codes must have 3, 4, 6, or 8 characters');
         }
 
-        switch ($variant) {
-            case self::COLOR_HEX_4:
+        switch ($format) {
+            case ColorFormat::HEX_4:
                 $this->a = \hexdec($hex[3]) / 0xF;
                 // no break
-            case self::COLOR_HEX_3:
+            case ColorFormat::HEX_3:
                 $this->r = \hexdec($hex[0]) * 0x11;
                 $this->g = \hexdec($hex[1]) * 0x11;
                 $this->b = \hexdec($hex[2]) * 0x11;
                 break;
-            case self::COLOR_HEX_8:
+            case ColorFormat::HEX_8:
                 $this->a = \hexdec(\substr($hex, 6, 2)) / 0xFF;
                 // no break
-            case self::COLOR_HEX_6:
+            case ColorFormat::HEX_6:
                 $hex = \str_split($hex, 2);
                 $this->r = \hexdec($hex[0]);
                 $this->g = \hexdec($hex[1]);
@@ -391,11 +369,10 @@ class ColorRepresentation extends AbstractRepresentation
                 break;
         }
 
-        return $variant;
+        return $format;
     }
 
-    /** @psalm-return self::COLOR_* */
-    protected function setValuesFromFunction(string $value): int
+    protected function setValuesFromFunction(string $value): ColorFormat
     {
         // We're not even going to attempt to support other color functions or
         // angle values. If that's ever going to be a thing we'll depend on a
@@ -406,16 +383,16 @@ class ColorRepresentation extends AbstractRepresentation
 
         switch (\strtolower($match[1])) {
             case 'rgb':
-                $variant = self::COLOR_RGB;
+                $format = ColorFormat::RGB;
                 break;
             case 'rgba':
-                $variant = self::COLOR_RGBA;
+                $format = ColorFormat::RGBA;
                 break;
             case 'hsl':
-                $variant = self::COLOR_HSL;
+                $format = ColorFormat::HSL;
                 break;
             case 'hsla':
-                $variant = self::COLOR_HSLA;
+                $format = ColorFormat::HSLA;
                 break;
             default:
                 // The regex should preclude this from ever happening
@@ -450,7 +427,7 @@ class ColorRepresentation extends AbstractRepresentation
             if (false !== \strpos($color, '%')) {
                 $color = (float) \str_replace('%', '', $color);
 
-                if (\in_array($variant, [self::COLOR_RGB, self::COLOR_RGBA], true) && 3 !== $i) {
+                if (\in_array($format, [ColorFormat::RGB, ColorFormat::RGBA], true) && 3 !== $i) {
                     $color = \round($color / 100 * 0xFF);
                 } else {
                     $color = $color / 100;
@@ -459,7 +436,7 @@ class ColorRepresentation extends AbstractRepresentation
 
             $color = (float) $color;
 
-            if (0 === $i && \in_array($variant, [self::COLOR_HSL, self::COLOR_HSLA], true)) {
+            if (0 === $i && \in_array($format, [ColorFormat::HSL, ColorFormat::HSLA], true)) {
                 $color = \fmod(\fmod($color, 360) + 360, 360);
             }
         }
@@ -468,15 +445,15 @@ class ColorRepresentation extends AbstractRepresentation
          * @psalm-var non-empty-array<array-key, float> $params
          * Psalm bug #746 (wontfix)
          */
-        switch ($variant) {
-            case self::COLOR_RGBA:
-            case self::COLOR_RGB:
+        switch ($format) {
+            case ColorFormat::RGBA:
+            case ColorFormat::RGB:
                 if (\min($params) < 0 || \max($params) > 0xFF) {
                     throw new InvalidArgumentException('RGB function arguments must be between 0 and 255');
                 }
                 break;
-            case self::COLOR_HSLA:
-            case self::COLOR_HSL:
+            case ColorFormat::HSLA:
+            case ColorFormat::HSL:
                 if ($params[0] < 0 || $params[0] > 360) {
                     // Should be impossible because of the fmod work
                     throw new InvalidArgumentException('Hue must be between 0 and 360'); // @codeCoverageIgnore
@@ -495,13 +472,13 @@ class ColorRepresentation extends AbstractRepresentation
             $this->a = $params[3];
         }
 
-        if (self::COLOR_HSLA === $variant || self::COLOR_HSL === $variant) {
+        if (ColorFormat::HSLA === $format || ColorFormat::HSL === $format) {
             $params = self::hslToRgb($params[0], $params[1], $params[2]);
         }
 
         [$this->r, $this->g, $this->b] = [(int) $params[0], (int) $params[1], (int) $params[2]];
 
-        return $variant;
+        return $format;
     }
 
     /**
