@@ -34,6 +34,7 @@ use Kint\Test\KintTestCase;
 use Kint\Value\AbstractValue;
 use Kint\Value\Context\BaseContext;
 use Kint\Value\FixedWidthValue;
+use Kint\Value\Representation\ColorFormat;
 
 /**
  * @coversNothing
@@ -78,6 +79,17 @@ class SerializePluginTest extends KintTestCase
         $obj = $p->parse($v, clone $b);
         $this->assertInstanceOf(FixedWidthValue::class, $obj->getRepresentation('serialized')->getValue());
         $this->assertSame('NULL', $obj->getRepresentation('serialized')->getValue()->getType());
+
+        $v = \serialize(ColorFormat::NAME);
+        $obj = $p->parse($v, clone $b);
+        $this->assertSame(ColorFormat::class, $obj->getRepresentation('serialized')->getValue()->getClassName());
+        $this->assertSame(
+            'unserialize($v, '.\var_export(['allowed_classes' => false], true).')',
+            $obj->getRepresentation('serialized')->getValue()->getContext()->getAccessPath()
+        );
+        $this->assertEquals(false, $obj->flags & AbstractValue::FLAG_GENERATED);
+        $this->assertEquals(true, $obj->getRepresentation('serialized')->getValue()->flags & AbstractValue::FLAG_GENERATED);
+        $this->assertEquals(false, $obj->getRepresentation('serialized')->getValue()->flags & AbstractValue::FLAG_BLACKLIST);
 
         $v = \serialize(['obj' => $p]);
         $obj = $p->parse($v, clone $b);
