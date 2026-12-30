@@ -48,7 +48,7 @@ class MicrotimeRepresentation extends AbstractRepresentation
     ) {
         parent::__construct('Microtime', null, true);
 
-        $this->avg_time = $i > 0 ? $total_time / $i : null;
+        $this->avg_time = $i > 0 && null !== $total_time ? $total_time / $i : null;
 
         $this->mem = \memory_get_usage();
         $this->mem_real = \memory_get_usage(true);

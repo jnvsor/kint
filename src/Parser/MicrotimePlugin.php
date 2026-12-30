@@ -77,23 +77,30 @@ class MicrotimePlugin extends AbstractPlugin implements PluginCompleteInterface
 
         $time = $sec + ($usec / 1000000);
 
-        if (null !== self::$last) {
-            $last_time = self::$last[0] + (self::$last[1] / 1000000);
-            $lap = $time - $last_time;
-            ++self::$times;
-        } else {
-            $lap = null;
+        if (null === self::$last) {
             self::$start = $time;
+            $r = new MicrotimeRepresentation($sec, $usec, self::getGroup());
+        } else {
+            // The only way we get into this branch is if self::$last is set,
+            // which happens after the if. The other branch sets self::$start
+            // and the only place that resets it to null does self::$last as
+            // well so we can guarantee it's a float at this point. Still
+            // there's no easy way to get psalm to recognize that so we add
+            // a worthless ternary if that will always take the second branch.
+            $last_time = self::$last[0] + (self::$last[1] / 1000000);
+            ++self::$times;
+
+            $r = new MicrotimeRepresentation(
+                $sec,
+                $usec,
+                self::getGroup(),
+                $time - $last_time,
+                null === self::$start ? null : $time - self::$start,
+                self::$times
+            );
         }
 
         self::$last = [$sec, $usec];
-
-        if (null !== $lap) {
-            $total = $time - self::$start;
-            $r = new MicrotimeRepresentation($sec, $usec, self::getGroup(), $lap, $total, self::$times);
-        } else {
-            $r = new MicrotimeRepresentation($sec, $usec, self::getGroup());
-        }
 
         $out = new MicrotimeValue($v);
         $out->removeRepresentation('contents');

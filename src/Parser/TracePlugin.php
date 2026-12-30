@@ -42,6 +42,8 @@ use RuntimeException;
 class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public static array $blacklist = ['spl_autoload_call'];
+
+    /** @psalm-var string[] */
     public static array $path_blacklist = [];
 
     public function getTypes(): array
@@ -78,7 +80,7 @@ class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
         $contents = $v->getContents();
 
         self::$blacklist = Utils::normalizeAliases(self::$blacklist);
-        $path_blacklist = self::normalizePaths(self::$path_blacklist);
+        self::$path_blacklist = self::normalizePaths(self::$path_blacklist);
 
         $frames = [];
 
@@ -94,7 +96,7 @@ class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
             }
 
             if (false !== ($realfile = \realpath($trace[$index]['file']))) {
-                foreach ($path_blacklist as $path) {
+                foreach (self::$path_blacklist as $path) {
                     if (0 === \strpos($realfile, $path)) {
                         continue 2;
                     }
@@ -136,6 +138,11 @@ class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
         return $traceobj;
     }
 
+    /**
+     * @psalm-param string[] $paths
+     *
+     * @psalm-return string[]
+     */
     protected static function normalizePaths(array $paths): array
     {
         $normalized = [];
@@ -144,9 +151,8 @@ class TracePlugin extends AbstractPlugin implements PluginCompleteInterface
             $realpath = \realpath($path);
             if (false !== $realpath && \is_dir($realpath)) {
                 $realpath .= DIRECTORY_SEPARATOR;
+                $normalized[] = $realpath;
             }
-
-            $normalized[] = $realpath;
         }
 
         return $normalized;

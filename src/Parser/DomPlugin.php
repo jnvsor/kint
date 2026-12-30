@@ -195,7 +195,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
      */
     public static bool $verbose = false;
 
-    /** @psalm-var array<class-string, array<string, bool>> cache of properties for getKnownProperties */
+    /** @psalm-var array<class-string, non-empty-array<string, bool>> cache of properties for getKnownProperties */
     protected static array $property_cache = [];
 
     protected ClassHooksPlugin $hooks_plugin;
@@ -257,11 +257,16 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         }
 
         $parser = $this->getParser();
+        /** @psalm-var mixed $value */
         // Suppress deprecation message
         @$value = $var->{$prop};
 
         if (\is_scalar($value)) {
             return $parser->parse($value, $c);
+        }
+
+        if (!\is_object($value)) {
+            throw new LogicException("DomPlugin can't handle Node properties that are neither scalar nor object.");
         }
 
         if (isset(self::$blacklist[$prop])) {
@@ -297,6 +302,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         return $this->parseProperty($var, 'nodeValue', $c);
     }
 
+    /** @psalm-param NamedNodeMap|NodeList<Node>|DOMNamedNodeMap<DOMNode>|DOMNodeList<DOMNode> $var */
     private function parseList(
         NamedNodeMap|NodeList|DOMNamedNodeMap|DOMNodeList $var,
         ContextInterface $c,
@@ -453,8 +459,6 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         $classname = $r->getName();
 
         if (!isset(self::$property_cache[$classname])) {
-            self::$property_cache[$classname] = [];
-
             foreach ($r->getProperties() as $prop) {
                 $declaring = $prop->getDeclaringClass()->getName();
                 $name = $prop->name;
@@ -481,13 +485,16 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
 
         $known_properties = self::$property_cache[$classname];
 
-        /** @psalm-var non-empty-array $known_properties */
         if (!self::$verbose) {
             $known_properties = \array_intersect_key($known_properties, [
                 'nodeValue' => null,
                 'childNodes' => null,
                 'attributes' => null,
             ]);
+        }
+
+        if (!\count($known_properties)) {
+            throw new LogicException('DomPlugin found a Node or DOMNode without even a nodeValue');
         }
 
         return $known_properties;

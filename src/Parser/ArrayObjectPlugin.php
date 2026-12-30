@@ -60,7 +60,9 @@ class ArrayObjectPlugin extends AbstractPlugin implements PluginBeginInterface
 
         $var->setFlags(ArrayObject::STD_PROP_LIST);
 
-        $v = $parser->parse($var, $c);
+        // Parse a different zval so the type of $var can't change
+        $var_noref = $var;
+        $v = $parser->parse($var_noref, $c);
 
         $var->setFlags($flags);
 

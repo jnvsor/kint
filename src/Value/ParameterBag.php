@@ -77,16 +77,8 @@ final class ParameterBag
 
     public function __toString()
     {
-        $type = $this->type_hint;
-        if (null !== $type) {
-            $type .= ' ';
-        }
-
-        $default = $this->default;
-        if (null !== $default) {
-            $default = ' = '.$default;
-        }
-
+        $type = null === $this->type_hint ? '' : $this->type_hint.' ';
+        $default = null === $this->default ? '' : ' = '.$this->default;
         $ref = $this->ref ? '&' : '';
 
         return $type.$ref.'$'.$this->name.$default;

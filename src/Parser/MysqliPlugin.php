@@ -131,6 +131,7 @@ class MysqliPlugin extends AbstractPlugin implements PluginCompleteInterface
                 continue;
             }
 
+            /** @psalm-var mixed $param */
             $param = $var->{$c->getName()};
 
             $new_contents[$key] = $parser->parse($param, $c);

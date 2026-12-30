@@ -27,7 +27,9 @@ declare(strict_types=1);
 
 namespace Kint\Value;
 
+use Dom\Node;
 use Dom\NodeList;
+use DOMNode;
 use DOMNodeList;
 use Kint\Value\Context\ContextInterface;
 
@@ -35,6 +37,7 @@ class DomNodeListValue extends InstanceValue
 {
     protected readonly int $length;
 
+    /** @psalm-param DOMNodeList<DOMNode>|NodeList<Node> $node */
     public function __construct(ContextInterface $context, DOMNodeList|NodeList $node)
     {
         parent::__construct($context, \get_class($node), \spl_object_id($node));

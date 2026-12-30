@@ -515,13 +515,9 @@ class ColorRepresentation extends AbstractRepresentation
     /**
      * Converts RGB to HSL. Color inversion of previous black magic is white magic?
      *
-     * @param float $red   Red
-     * @param float $green Green
-     * @param float $blue  Blue
-     *
      * @return float[] HSL array
      */
-    public static function rgbToHsl(float $red, float $green, float $blue): array
+    public static function rgbToHsl(int $red, int $green, int $blue): array
     {
         if (\min($red, $green, $blue) < 0) {
             throw new InvalidArgumentException('The parameters for rgbToHsl should be no less than 0');
@@ -535,9 +531,9 @@ class ColorRepresentation extends AbstractRepresentation
         $clrMax = \max($red, $green, $blue);
         $deltaMax = $clrMax - $clrMin;
 
-        $L = ($clrMax + $clrMin) / 510;
+        $L = ($clrMax + $clrMin) / 510.0;
 
-        if (0 == $deltaMax) {
+        if (0 === $deltaMax) {
             $H = 0.0;
             $S = 0.0;
         } else {
@@ -562,7 +558,7 @@ class ColorRepresentation extends AbstractRepresentation
 
         return [
             \fmod($H * 360, 360),
-            $S,
+            (float) $S,
             $L,
         ];
     }

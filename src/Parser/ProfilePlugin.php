@@ -33,6 +33,7 @@ use Kint\Value\Context\ContextInterface;
 use Kint\Value\FixedWidthValue;
 use Kint\Value\Representation\ContainerRepresentation;
 use Kint\Value\Representation\ProfileRepresentation;
+use Kint\Value\Representation\ValueRepresentation;
 
 /**
  * @psalm-api
@@ -75,7 +76,6 @@ class ProfilePlugin extends AbstractPlugin implements PluginBeginInterface, Plug
 
         if (\is_object($var)) {
             $id = \spl_object_id($var);
-            $class = \get_class($var);
             $this->instance_counts[$id] ??= 0;
             $this->instance_complexity[$id] ??= 0;
             $this->instance_count_stack[$id] ??= 0;

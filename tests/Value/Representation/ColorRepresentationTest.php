@@ -253,7 +253,7 @@ class ColorRepresentationTest extends KintTestCase
         $this->assertSame([0.0, 0.0, 1.0], ColorRepresentation::rgbToHsl(255, 255, 255));
 
         // Lightness below half
-        $this->assertSame([30.0, 1.0, 0.1], ColorRepresentation::rgbToHsl(51, 25.5, 0));
+        $this->assertSame([30.0, 1.0, 0.2], ColorRepresentation::rgbToHsl(102, 51, 0));
 
         // Hue below 0
         $this->assertSame([300.0, 1.0, 0.5], ColorRepresentation::rgbToHsl(255, 0, 255));

@@ -33,7 +33,7 @@ use Kint\Value\ResourceValue;
 use Kint\Value\StreamValue;
 use TypeError;
 
-/** @psalm-implements PluginCompleteInterface<resource> */
+/** @psalm-implements PluginCompleteInterface<open-resource|closed-resource> */
 class StreamPlugin extends AbstractPlugin implements PluginCompleteInterface
 {
     public function getTypes(): array
@@ -67,6 +67,7 @@ class StreamPlugin extends AbstractPlugin implements PluginCompleteInterface
 
         $parser = $this->getParser();
         $parsed_meta = [];
+        /** @psalm-var mixed $val */
         foreach ($meta as $key => $val) {
             $base = new ArrayContext($key);
             $base->depth = $c->getDepth() + 1;
