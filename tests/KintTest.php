@@ -28,6 +28,9 @@ declare(strict_types=1);
 namespace Kint\Test;
 
 use InvalidArgumentException;
+use Kint\CallBag;
+use Kint\CallInfoBag;
+use Kint\CallParameterBag;
 use Kint\Kint;
 use Kint\Parser\AbstractPlugin;
 use Kint\Parser\ConstructablePluginInterface;
@@ -262,13 +265,12 @@ class KintTest extends KintTestCase
      */
     public function testSetStatesFromCallInfo()
     {
-        $ci1 = ['foo' => 'bar'];
-        $ci2 = [
-            'modifiers' => ['!', '@', '+'],
-            'caller' => [
-                'class' => 'test1234',
-            ],
-        ];
+        $ci1 = new CallInfoBag(trace: []);
+        $ci2 = new CallInfoBag(
+            trace: [],
+            caller: ['class' => 'test1234'],
+            call: new CallBag(parameters: [], modifiers: ['!', '@', '+']),
+        );
 
         $r = $this->createMock(TextRenderer::class);
         $r->expects($count = $this->exactly(2))
@@ -425,7 +427,14 @@ class KintTest extends KintTestCase
      */
     public function testGetCallInfo(array $aliases, array $trace, array $args, array $expect)
     {
-        $this->assertSame($expect, Kint::getCallInfo($aliases, $trace, $args));
+        $expected = new CallInfoBag(
+            trace: $expect['trace'],
+            caller: $expect['caller'],
+            callee: $expect['callee'],
+            call: $expect['call'],
+        );
+
+        $this->assertEquals($expected, Kint::getCallInfo($aliases, $trace, $args));
     }
 
     public static function staticModeProvider()
@@ -531,27 +540,9 @@ class KintTest extends KintTestCase
         $baseinfo = [
             'normal params' => [
                 [
-                    [
-                        'name' => '$a',
-                        'path' => '$a',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => '$b[...]',
-                        'path' => '$b[$a]',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => '[...]',
-                        'path' => '[$a, $b]',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
+                    new CallParameterBag('$a', '$a', false, false),
+                    new CallParameterBag('$b[...]', '$b[$a]', false, false),
+                    new CallParameterBag('[...]', '[$a, $b]', false, false),
                 ],
                 3,
                 [
@@ -562,20 +553,8 @@ class KintTest extends KintTestCase
             ],
             'expressions params' => [
                 [
-                    [
-                        'name' => '$a + $b',
-                        'path' => '$a + $b',
-                        'expression' => true,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => '[...] + $c[...]',
-                        'path' => '[$a, $b] + $c[$d]',
-                        'expression' => true,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
+                    new CallParameterBag('$a + $b', '$a + $b', true, false),
+                    new CallParameterBag('[...] + $c[...]', '[$a, $b] + $c[$d]', true, false),
                 ],
                 2,
                 [
@@ -585,20 +564,8 @@ class KintTest extends KintTestCase
             ],
             'new without parens params' => [
                 [
-                    [
-                        'name' => 'new X',
-                        'path' => 'new X',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => true,
-                    ],
-                    [
-                        'name' => 'new (...)',
-                        'path' => 'new ("X")',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => true,
-                    ],
+                    new CallParameterBag('new X', 'new X', false, false, true),
+                    new CallParameterBag('new (...)', 'new ("X")', false, false, true),
                 ],
                 2,
                 [
@@ -621,48 +588,12 @@ class KintTest extends KintTestCase
             ],
             'renamed literals' => [
                 [
-                    [
-                        'name' => 'null',
-                        'path' => 'null',
-                        'expression' => false,
-                        'literal' => true,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => 'true',
-                        'path' => 'true',
-                        'expression' => false,
-                        'literal' => true,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => 'false',
-                        'path' => 'false',
-                        'expression' => false,
-                        'literal' => true,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => '"..."',
-                        'path' => '"Hello world"',
-                        'expression' => false,
-                        'literal' => true,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => '1234.5678',
-                        'path' => '1234.5678',
-                        'expression' => false,
-                        'literal' => true,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => '[]',
-                        'path' => '[]',
-                        'expression' => false,
-                        'literal' => true,
-                        'new_without_parens' => false,
-                    ],
+                    new CallParameterBag('null', 'null', false, true),
+                    new CallParameterBag('true', 'true', false, true),
+                    new CallParameterBag('false', 'false', false, true),
+                    new CallParameterBag('"..."', '"Hello world"', false, true),
+                    new CallParameterBag('1234.5678', '1234.5678', false, true),
+                    new CallParameterBag('[]', '[]', false, true),
                 ],
                 6,
                 [
@@ -713,8 +644,7 @@ class KintTest extends KintTestCase
             'trace' => [],
             'args' => \range(0, 1234),
             'expect' => [
-                'params' => null,
-                'modifiers' => [],
+                'call' => null,
                 'callee' => null,
                 'caller' => null,
                 'trace' => [],
@@ -734,8 +664,7 @@ class KintTest extends KintTestCase
             ],
             'args' => \range(0, 1234),
             'expect' => [
-                'params' => null,
-                'modifiers' => [],
+                'call' => null,
                 'callee' => $dumpframe + [
                     'file' => TestClass::DUMP_FILE,
                     'line' => TestClass::DUMP_LINE,
@@ -777,11 +706,14 @@ class KintTest extends KintTestCase
 
         $data['trace with params'] = $data['full trace'];
         $data['trace with params']['args'] = [1, 2, 3];
-        $data['trace with params']['expect']['params'] = [
-            ['name' => '$x', 'path' => '$x', 'expression' => false, 'literal' => false, 'new_without_parens' => false],
-            ['name' => '$y', 'path' => '$y', 'expression' => false, 'literal' => false, 'new_without_parens' => false],
-            ['name' => '$z', 'path' => '$z', 'expression' => false, 'literal' => false, 'new_without_parens' => false],
-        ];
+        $data['trace with params']['expect']['call'] = new CallBag(
+            parameters: [
+                new CallParameterBag('$x', '$x', false, false),
+                new CallParameterBag('$y', '$y', false, false),
+                new CallParameterBag('$z', '$z', false, false),
+            ],
+            modifiers: [],
+        );
 
         $data['trace with modifiers'] = [
             'aliases' => $aliases,
@@ -794,8 +726,10 @@ class KintTest extends KintTestCase
             ],
             'args' => [],
             'expect' => [
-                'params' => [],
-                'modifiers' => ['!', '+'],
+                'call' => new CallBag(
+                    parameters: [],
+                    modifiers: ['!', '+'],
+                ),
                 'callee' => $dumpframe + [
                     'file' => TestClass::DUMP_FILE,
                     'line' => TestClass::DUMP_LINE + 1,
@@ -823,16 +757,12 @@ class KintTest extends KintTestCase
             ],
             'args' => [1],
             'expect' => [
-                'params' => [
-                    [
-                        'name' => '$x',
-                        'path' => '$x',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
+                'call' => new CallBag(
+                    parameters: [
+                        new CallParameterBag('$x', '$x', false, false),
                     ],
-                ],
-                'modifiers' => ['~'],
+                    modifiers: ['~'],
+                ),
                 'callee' => [
                     'function' => 'd',
                     'file' => TestClass::DUMP_FILE,
@@ -862,8 +792,7 @@ class KintTest extends KintTestCase
             ],
             'args' => [],
             'expect' => [
-                'params' => null,
-                'modifiers' => [],
+                'call' => null,
                 'callee' => [
                     'function' => 'd',
                     'file' => TestClass::DUMP_FILE,
@@ -893,8 +822,7 @@ class KintTest extends KintTestCase
             ],
             'args' => [1],
             'expect' => [
-                'params' => null,
-                'modifiers' => [],
+                'call' => null,
                 'callee' => [
                     'function' => 'd',
                     'file' => TestClass::DUMP_FILE,
@@ -923,37 +851,15 @@ class KintTest extends KintTestCase
             ],
             'args' => [1, 2, 3, 4],
             'expect' => [
-                'params' => [
-                    [
-                        'name' => '$x',
-                        'path' => '$x',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
+                'call' => new CallBag(
+                    parameters: [
+                        new CallParameterBag('$x', '$x', false, false),
+                        new CallParameterBag('$y', '$y', false, false),
+                        new CallParameterBag('array_values($z)[0]', 'array_values($z)[0]', false, false, unpacked: true),
+                        new CallParameterBag('array_values($z)[1]', 'array_values($z)[1]', false, false, unpacked: true),
                     ],
-                    [
-                        'name' => '$y',
-                        'path' => '$y',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => 'array_values($z)[0]',
-                        'path' => 'array_values($z)[0]',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                    [
-                        'name' => 'array_values($z)[1]',
-                        'path' => 'array_values($z)[1]',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                ],
-                'modifiers' => [],
+                    modifiers: [],
+                ),
                 'callee' => $dumpframe + [
                     'file' => Php56TestClass::DUMP_FILE,
                     'line' => Php56TestClass::DUMP_LINE,
@@ -980,23 +886,13 @@ class KintTest extends KintTestCase
             ],
             'args' => [1, 2],
             'expect' => [
-                'params' => [
-                    [
-                        'name' => '$x',
-                        'path' => '$x',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
+                'call' => new CallBag(
+                    parameters: [
+                        new CallParameterBag('$x', '$x', false, false),
+                        new CallParameterBag('$y', '$y', false, false),
                     ],
-                    [
-                        'name' => '$y',
-                        'path' => '$y',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
-                    ],
-                ],
-                'modifiers' => [],
+                    modifiers: [],
+                ),
                 'callee' => $dumpframe + [
                     'file' => Php56TestClass::DUMP_FILE,
                     'line' => Php56TestClass::DUMP_LINE,
@@ -1023,8 +919,10 @@ class KintTest extends KintTestCase
             ],
             'args' => \range(0, 9),
             'expect' => [
-                'params' => [],
-                'modifiers' => [],
+                'call' => new CallBag(
+                    parameters: [],
+                    modifiers: [],
+                ),
                 'callee' => $dumpframe + [
                     'file' => Php56TestClass::DUMP_FILE,
                     'line' => Php56TestClass::DUMP_LINE + 1,
@@ -1051,16 +949,12 @@ class KintTest extends KintTestCase
             ],
             'args' => [1],
             'expect' => [
-                'params' => [
-                    [
-                        'name' => '$x',
-                        'path' => '$x',
-                        'expression' => false,
-                        'literal' => false,
-                        'new_without_parens' => false,
+                'call' => new CallBag(
+                    parameters: [
+                        new CallParameterBag('$x', '$x', false, false),
                     ],
-                ],
-                'modifiers' => [],
+                    modifiers: [],
+                ),
                 'callee' => $dumpframe + [
                     'file' => Php56TestClass::DUMP_FILE,
                     'line' => Php56TestClass::DUMP_LINE + 2,
@@ -1078,44 +972,23 @@ class KintTest extends KintTestCase
 
         $data['multiple trace with unpack multiple match'] = $data['multiple trace with unpack one match'];
         $data['multiple trace with unpack multiple match']['args'] = [1, 2];
-        $data['multiple trace with unpack multiple match']['expect']['params'] = null;
+        $data['multiple trace with unpack multiple match']['expect']['call'] = null;
 
         $data['multiple trace with unpack no match'] = $data['multiple trace with unpack one match'];
         $data['multiple trace with unpack no match']['args'] = [];
-        $data['multiple trace with unpack no match']['expect']['params'] = null;
+        $data['multiple trace with unpack no match']['expect']['call'] = null;
 
         $data['trace with associated unpack'] = $data['trace with unpack'];
         $data['trace with associated unpack']['args'] = [1, 2, 'a' => 3, 'b' => 4];
-        $data['trace with associated unpack']['expect']['params'] = [
-            [
-                'name' => '$x',
-                'path' => '$x',
-                'expression' => false,
-                'literal' => false,
-                'new_without_parens' => false,
+        $data['trace with associated unpack']['expect']['call'] = new CallBag(
+            parameters: [
+                new CallParameterBag('$x', '$x', false, false),
+                new CallParameterBag('$y', '$y', false, false),
+                new CallParameterBag('$z[\'a\']', '$z[\'a\']', false, false, unpacked: true),
+                new CallParameterBag('$z[\'b\']', '$z[\'b\']', false, false, unpacked: true),
             ],
-            [
-                'name' => '$y',
-                'path' => '$y',
-                'expression' => false,
-                'literal' => false,
-                'new_without_parens' => false,
-            ],
-            [
-                'name' => '$z[\'a\']',
-                'path' => '$z[\'a\']',
-                'expression' => false,
-                'literal' => false,
-                'new_without_parens' => false,
-            ],
-            [
-                'name' => '$z[\'b\']',
-                'path' => '$z[\'b\']',
-                'expression' => false,
-                'literal' => false,
-                'new_without_parens' => false,
-            ],
-        ];
+            modifiers: [],
+        );
 
         $data['trace with double associated unpack'] = $data['trace with double unpack'];
         $data['trace with double associated unpack']['args'] = ['a' => 3, 'b' => 4, 'c' => 5];

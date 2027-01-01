@@ -37,7 +37,7 @@ interface FacadeInterface
 
     public function setStatesFromStatics(array $statics): void;
 
-    public function setStatesFromCallInfo(array $info): void;
+    public function setStatesFromCallInfo(CallInfoBag $info): void;
 
     /**
      * Renders a list of vars including the pre and post renders.

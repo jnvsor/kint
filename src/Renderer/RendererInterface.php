@@ -35,10 +35,6 @@ interface RendererInterface
 
     public function shouldRenderObjectIds(): bool;
 
-    public function setCallInfo(array $info): void;
-
-    public function setStatics(array $statics): void;
-
     public function filterParserPlugins(array $plugins): array;
 
     public function preRender(): string;

@@ -27,7 +27,9 @@ declare(strict_types=1);
 
 namespace Kint\Test;
 
+use Kint\CallBag;
 use Kint\CallFinder;
+use Kint\CallParameterBag;
 
 /**
  * @coversNothing
@@ -45,8 +47,8 @@ class CallFinderTest extends KintTestCase
 
         $this->assertCount(\count($result), $output);
 
-        foreach ($result as $index => $function) {
-            $this->assertEquals($function, $output[$index]);
+        foreach ($result as $index => $expected) {
+            $this->assertEquals($expected, $output[$index]);
         }
     }
 
@@ -62,25 +64,13 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => 'Test',
             'result' => [
-                [
-                    'modifiers' => ['~', '-', '+', '@', '!'],
-                    'parameters' => [
-                        [
-                            'path' => '$wat',
-                            'name' => '$wat',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$woot[$wat] + 4',
-                            'name' => '$woot[...] + 4',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$wat', '$wat', false, false),
+                        new CallParameterBag('$woot[...] + 4', '$woot[$wat] + 4', true, false),
                     ],
-                ],
+                    modifiers: ['~', '-', '+', '@', '!'],
+                ),
             ],
         ];
 
@@ -92,18 +82,12 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => 'Test',
             'result' => [
-                [
-                    'modifiers' => ['~', '-', '+', '@', '!'],
-                    'parameters' => [
-                        [
-                            'path' => '$var',
-                            'name' => '$var',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$var', '$var', false, false),
                     ],
-                ],
+                    modifiers: ['~', '-', '+', '@', '!'],
+                ),
             ],
         ];
 
@@ -115,32 +99,14 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => ['namespace\\subspace\\c', 'method'],
             'result' => [
-                [
-                    'modifiers' => ['!'],
-                    'parameters' => [
-                        [
-                            'path' => '[]',
-                            'name' => '[]',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '[ ]',
-                            'name' => '[]',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '[ 1 ]',
-                            'name' => '[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('[]', '[]', false, true),
+                        new CallParameterBag('[]', '[ ]', false, true),
+                        new CallParameterBag('[...]', '[ 1 ]', false, false),
                     ],
-                ],
+                    modifiers: ['!'],
+                ),
             ],
         ];
 
@@ -152,32 +118,14 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => ['c', 'method'],
             'result' => [
-                [
-                    'modifiers' => ['!'],
-                    'parameters' => [
-                        [
-                            'path' => '1',
-                            'name' => '1',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$b',
-                            'name' => '$b',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$gamma',
-                            'name' => '$gamma',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('1', '1', false, true),
+                        new CallParameterBag('$b', '$b', false, false),
+                        new CallParameterBag('$gamma', '$gamma', false, false),
                     ],
-                ],
+                    modifiers: ['!'],
+                ),
             ],
         ];
 
@@ -209,37 +157,19 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => ['!'],
-                    'parameters' => [
-                        [
-                            'path' => '$val',
-                            'name' => '$val',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$val', '$val', false, false),
                     ],
-                ],
-                [
-                    'modifiers' => ['@'],
-                    'parameters' => [
-                        [
-                            'path' => '[ ]',
-                            'name' => '[]',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$_SERVER["REMOTE_ADDR"]',
-                            'name' => '$_SERVER[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                    modifiers: ['!'],
+                ),
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('[]', '[ ]', false, true),
+                        new CallParameterBag('$_SERVER[...]', '$_SERVER["REMOTE_ADDR"]', false, false),
                     ],
-                ],
+                    modifiers: ['@'],
+                ),
             ],
         ];
 
@@ -255,25 +185,13 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => ['namespace\\subspace\\C', 'Method'],
             'result' => [
-                [
-                    'modifiers' => ['!'],
-                    'parameters' => [
-                        [
-                            'path' => '$val',
-                            'name' => '$val',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$_SERVER[$val]',
-                            'name' => '$_SERVER[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$val', '$val', false, false),
+                        new CallParameterBag('$_SERVER[...]', '$_SERVER[$val]', false, false),
                     ],
-                ],
+                    modifiers: ['!'],
+                ),
             ],
         ];
 
@@ -300,37 +218,19 @@ class CallFinderTest extends KintTestCase
             'line' => 4,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => ['!'],
-                    'parameters' => [
-                        [
-                            'path' => '@test($val)',
-                            'name' => '@test(...)',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$_SERVER[$val]',
-                            'name' => '$_SERVER[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('@test(...)', '@test($val)', false, false),
+                        new CallParameterBag('$_SERVER[...]', '$_SERVER[$val]', false, false),
                     ],
-                ],
-                [
-                    'modifiers' => ['@'],
-                    'parameters' => [
-                        [
-                            'path' => '$val',
-                            'name' => '$val',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                    modifiers: ['!'],
+                ),
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$val', '$val', false, false),
                     ],
-                ],
+                    modifiers: ['@'],
+                ),
             ],
         ];
         if (KINT_PHP82) {
@@ -356,19 +256,18 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$a /* mixed */ + /** in */ $b ?>comments<?php + // test
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            '$a + $b + $c',
+                            '$a /* mixed */ + /** in */ $b ?>comments<?php + // test
                 $c',
-                            'name' => '$a + $b + $c',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                            true,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -379,18 +278,17 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$var [ "key" ] +  /* test */  $var2  +$var3',
-                            'name' => '$var[...] + $var2 +$var3',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            '$var[...] + $var2 +$var3',
+                            '$var [ "key" ] +  /* test */  $var2  +$var3',
+                            true,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -414,95 +312,23 @@ class CallFinderTest extends KintTestCase
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => "''",
-                            'name' => "''",
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '""',
-                            'name' => '""',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => "'value'",
-                            'name' => "'...'",
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '"value"',
-                            'name' => '"..."',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => "'\$value'",
-                            'name' => "'...'",
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '"$value"',
-                            'name' => '"..."',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => "b''",
-                            'name' => "b''",
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'b""',
-                            'name' => 'b""',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => "b'value'",
-                            'name' => "b'...'",
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'b"value"',
-                            'name' => 'b"..."',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => "b'\$value'",
-                            'name' => "b'...'",
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'b"$value"',
-                            'name' => 'b"..."',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag("''", "''", false, true),
+                        new CallParameterBag('""', '""', false, true),
+                        new CallParameterBag("'...'", "'value'", false, true),
+                        new CallParameterBag('"..."', '"value"', false, true),
+                        new CallParameterBag("'...'", "'\$value'", false, true),
+                        new CallParameterBag('"..."', '"$value"', false, false),
+                        new CallParameterBag("b''", "b''", false, true),
+                        new CallParameterBag('b""', 'b""', false, true),
+                        new CallParameterBag("b'...'", "b'value'", false, true),
+                        new CallParameterBag('b"..."', 'b"value"', false, true),
+                        new CallParameterBag("b'...'", "b'\$value'", false, true),
+                        new CallParameterBag('b"..."', 'b"$value"', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -552,277 +378,49 @@ d(
             'line' => 3,
             'function' => 'd',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'true?$_SERVER:array()',
-                            'name' => 'true?$_SERVER:array()',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x=1',
-                            'name' => '$x=1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x+1',
-                            'name' => '$x+1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x==1',
-                            'name' => '$x==1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x-1',
-                            'name' => '$x-1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x*1',
-                            'name' => '$x*1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x/1',
-                            'name' => '$x/1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x%1',
-                            'name' => '$x%1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x++',
-                            'name' => '$x++',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x--',
-                            'name' => '$x--',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x**4',
-                            'name' => '$x**4',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '~$x',
-                            'name' => '~$x',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x instanceof bltest',
-                            'name' => '$x instanceof bltest',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '!$x',
-                            'name' => '!$x',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$x%1',
-                            'name' => '$x%1',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$_SERVER["HTTP_HOST"]',
-                            'name' => '$_SERVER[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$_SERVER[ "HTTP_HOST" ]',
-                            'name' => '$_SERVER[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$_SERVER [ "HTTP_HOST" ]',
-                            'name' => '$_SERVER[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '[] + []',
-                            'name' => '[] + []',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'new DateTime()',
-                            'name' => 'new DateTime()',
-                            'expression' => !KINT_PHP84,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'clone $db',
-                            'name' => 'clone $db',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'array()',
-                            'name' => 'array()',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'array( )',
-                            'name' => 'array()',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '"string"',
-                            'name' => '"..."',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '[]',
-                            'name' => '[]',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '[ ]',
-                            'name' => '[]',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '((((((("woot")))))))',
-                            'name' => '(...)',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '((((((()))))))',
-                            'name' => '(...)',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'true',
-                            'name' => 'true',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'TRUE',
-                            'name' => 'TRUE',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'false',
-                            'name' => 'false',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'fAlSe',
-                            'name' => 'fAlSe',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'null',
-                            'name' => 'null',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'NuLL',
-                            'name' => 'NuLL',
-                            'expression' => false,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'test::TEST',
-                            'name' => 'test::TEST',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '\\test::TEST',
-                            'name' => '\\test::TEST',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => 'test :: TEST',
-                            'name' => 'test::TEST',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '\\test :: TEST',
-                            'name' => '\\test::TEST',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('true?$_SERVER:array()', 'true?$_SERVER:array()', true, false),
+                        new CallParameterBag('$x=1', '$x=1', true, false),
+                        new CallParameterBag('$x+1', '$x+1', true, false),
+                        new CallParameterBag('$x==1', '$x==1', true, false),
+                        new CallParameterBag('$x-1', '$x-1', true, false),
+                        new CallParameterBag('$x*1', '$x*1', true, false),
+                        new CallParameterBag('$x/1', '$x/1', true, false),
+                        new CallParameterBag('$x%1', '$x%1', true, false),
+                        new CallParameterBag('$x++', '$x++', true, false),
+                        new CallParameterBag('$x--', '$x--', true, false),
+                        new CallParameterBag('$x**4', '$x**4', true, false),
+                        new CallParameterBag('~$x', '~$x', true, false),
+                        new CallParameterBag('$x instanceof bltest', '$x instanceof bltest', true, false),
+                        new CallParameterBag('!$x', '!$x', true, false),
+                        new CallParameterBag('$x%1', '$x%1', true, false),
+                        new CallParameterBag('$_SERVER[...]', '$_SERVER["HTTP_HOST"]', false, false),
+                        new CallParameterBag('$_SERVER[...]', '$_SERVER[ "HTTP_HOST" ]', false, false),
+                        new CallParameterBag('$_SERVER[...]', '$_SERVER [ "HTTP_HOST" ]', false, false),
+                        new CallParameterBag('[] + []', '[] + []', true, false),
+                        new CallParameterBag('new DateTime()', 'new DateTime()', !KINT_PHP84, false),
+                        new CallParameterBag('clone $db', 'clone $db', true, false),
+                        new CallParameterBag('array()', 'array()', false, true),
+                        new CallParameterBag('array()', 'array( )', false, true),
+                        new CallParameterBag('"..."', '"string"', false, true),
+                        new CallParameterBag('[]', '[]', false, true),
+                        new CallParameterBag('[]', '[ ]', false, true),
+                        new CallParameterBag('(...)', '((((((("woot")))))))', false, false),
+                        new CallParameterBag('(...)', '((((((()))))))', false, false),
+                        new CallParameterBag('true', 'true', false, true),
+                        new CallParameterBag('TRUE', 'TRUE', false, true),
+                        new CallParameterBag('false', 'false', false, true),
+                        new CallParameterBag('fAlSe', 'fAlSe', false, true),
+                        new CallParameterBag('null', 'null', false, true),
+                        new CallParameterBag('NuLL', 'NuLL', false, true),
+                        new CallParameterBag('test::TEST', 'test::TEST', false, false),
+                        new CallParameterBag('\\test::TEST', '\\test::TEST', false, false),
+                        new CallParameterBag('test::TEST', 'test :: TEST', false, false),
+                        new CallParameterBag('\\test::TEST', '\\test :: TEST', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -833,18 +431,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '"string {$var} string"',
-                            'name' => '"..."',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('"..."', '"string {$var} string"', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -855,18 +447,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '"string ${var} string"',
-                            'name' => '"..."',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('"..."', '"string ${var} string"', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -877,18 +463,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '"string $var string"',
-                            'name' => '"..."',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('"..."', '"string $var string"', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -899,18 +479,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$val',
-                            'name' => '$val',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$val', '$val', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -932,10 +506,10 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [],
-                ],
+                new CallBag(
+                    parameters: [],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -948,10 +522,10 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [],
-                ],
+                new CallBag(
+                    parameters: [],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -962,18 +536,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$c',
-                            'name' => '$c',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$c', '$c', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -984,18 +552,12 @@ d(
             'line' => 3,
             'function' => ['Kint', 'dump'],
             'result' => [
-                [
-                    'modifiers' => ['!'],
-                    'parameters' => [
-                        [
-                            'path' => '$val',
-                            'name' => '$val',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$val', '$val', false, false),
                     ],
-                ],
+                    modifiers: ['!'],
+                ),
             ],
         ];
 
@@ -1006,18 +568,12 @@ d(
             'line' => 3,
             'function' => 'dump',
             'result' => [
-                [
-                    'modifiers' => ['+'],
-                    'parameters' => [
-                        [
-                            'path' => '$val',
-                            'name' => '$val',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$val', '$val', false, false),
                     ],
-                ],
+                    modifiers: ['+'],
+                ),
             ],
         ];
 
@@ -1028,18 +584,17 @@ d(
             'line' => 3,
             'function' => 'd',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '(function () { return "woot"; })()',
-                            'name' => '(...)()',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            '(...)()',
+                            '(function () { return "woot"; })()',
+                            false,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1050,25 +605,13 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$a',
-                            'name' => '$a',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$b',
-                            'name' => '$b',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$a', '$a', false, false),
+                        new CallParameterBag('$b', '$b', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1079,25 +622,13 @@ d(
             'line' => 3,
             'function' => ['X\\Y', 'test'],
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$a',
-                            'name' => '$a',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$b',
-                            'name' => '$b',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$a', '$a', false, false),
+                        new CallParameterBag('$b', '$b', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1108,25 +639,13 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$args',
-                            'name' => '$args',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '...$args',
-                            'name' => '...$args',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$args', '$args', false, false),
+                        new CallParameterBag('...$args', '...$args', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1137,18 +656,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$args->prop',
-                            'name' => '$args->prop',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$args->prop', '$args->prop', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1159,18 +672,12 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$args->{$propname}',
-                            'name' => '$args->{...}',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$args->{...}', '$args->{$propname}', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1181,18 +688,17 @@ d(
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'function ($a) { return $a * 2; }',
-                            'name' => 'function (...) {...}',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            'function (...) {...}',
+                            'function ($a) { return $a * 2; }',
+                            true,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1205,20 +711,19 @@ test(function ($a) use ($b)    {
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'function ($a) use ($b)    {
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            'function (...) use (...) {...}',
+                            'function ($a) use ($b)    {
     return $a * 2;
 }',
-                            'name' => 'function (...) use (...) {...}',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                            true,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1241,25 +746,13 @@ test(function ($a) use ($b)    {
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$a',
-                            'name' => '$a',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
-                        [
-                            'path' => '$b',
-                            'name' => '$b',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$a', '$a', false, false),
+                        new CallParameterBag('$b', '$b', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1270,18 +763,12 @@ test(function ($a) use ($b)    {
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'fn ($a) => $a * $b',
-                            'name' => 'fn (...) => $a * $b',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('fn (...) => $a * $b', 'fn ($a) => $a * $b', true, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1292,18 +779,12 @@ test(function ($a) use ($b)    {
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$a ??= "1234"',
-                            'name' => '$a ??= "..."',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$a ??= "..."', '$a ??= "1234"', true, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1314,30 +795,18 @@ test(function ($a) use ($b)    {
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'fn($t) => test($t)',
-                            'name' => 'fn(...) => test(...)',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('fn(...) => test(...)', 'fn($t) => test($t)', true, false),
                     ],
-                ],
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$t',
-                            'name' => '$t',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                    modifiers: [],
+                ),
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$t', '$t', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1351,20 +820,19 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '<<<EOF
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            '"..."',
+                            '<<<EOF
     test $var text
     EOF',
-                            'name' => '"..."',
-                            'expression' => true,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
+                            true,
+                            true,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1378,20 +846,19 @@ test(<<<\'EOF\'
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '<<<\'EOF\'
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            "'...'",
+                            '<<<\'EOF\'
     test $var text
     EOF',
-                            'name' => "'...'",
-                            'expression' => true,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
+                            true,
+                            true,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1405,20 +872,19 @@ test(<<< \'EOF\'
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '<<< \'EOF\'
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            "'...'",
+                            '<<< \'EOF\'
     test $var text
     EOF',
-                            'name' => "'...'",
-                            'expression' => true,
-                            'literal' => true,
-                            'new_without_parens' => false,
-                        ],
+                            true,
+                            true,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1432,20 +898,19 @@ test($array[<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$array[<<<EOF
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            '$array[...]',
+                            '$array[<<<EOF
     test $var text
     EOF]',
-                            'name' => '$array[...]',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                            false,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1461,22 +926,21 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '<<<EOF
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            '"..." . "..."',
+                            '<<<EOF
     test $var text
     EOF . <<<EOF2
     test $var text
     EOF2',
-                            'name' => '"..." . "..."',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                            true,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1487,18 +951,17 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'new #[TestAttribute] class {}',
-                            'name' => 'new #[...] class {}',
-                            'expression' => !KINT_PHP84,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            'new #[...] class {}',
+                            'new #[TestAttribute] class {}',
+                            !KINT_PHP84,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1509,18 +972,17 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'new #[TestAttribute(#[TestAttributeChild])] class {}',
-                            'name' => 'new #[...] class {}',
-                            'expression' => !KINT_PHP84,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            'new #[...] class {}',
+                            'new #[TestAttribute(#[TestAttributeChild])] class {}',
+                            !KINT_PHP84,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1531,18 +993,12 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$args?->prop',
-                            'name' => '$args?->prop',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$args?->prop', '$args?->prop', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1553,18 +1009,17 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'match ($a) { 0 => false, default => true }',
-                            'name' => 'match (...) {...}',
-                            'expression' => true,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag(
+                            'match (...) {...}',
+                            'match ($a) { 0 => false, default => true }',
+                            true,
+                            false,
+                        ),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1575,18 +1030,12 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => 'abc(paramName: $value)',
-                            'name' => 'abc(...)',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('abc(...)', 'abc(paramName: $value)', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1597,10 +1046,10 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => ['+'],
-                    'parameters' => [],
-                ],
+                new CallBag(
+                    parameters: [],
+                    modifiers: ['+'],
+                ),
             ],
         ];
 
@@ -1611,10 +1060,10 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => ['-'],
-                    'parameters' => [],
-                ],
+                new CallBag(
+                    parameters: [],
+                    modifiers: ['-'],
+                ),
             ],
         ];
 
@@ -1625,18 +1074,12 @@ test(<<<EOF
             'line' => 3,
             'function' => 'test',
             'result' => [
-                [
-                    'modifiers' => [],
-                    'parameters' => [
-                        [
-                            'path' => '$a',
-                            'name' => '$a',
-                            'expression' => false,
-                            'literal' => false,
-                            'new_without_parens' => false,
-                        ],
+                new CallBag(
+                    parameters: [
+                        new CallParameterBag('$a', '$a', false, false),
                     ],
-                ],
+                    modifiers: [],
+                ),
             ],
         ];
 
@@ -1648,18 +1091,17 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'function ((A & B) | C | null $test) {}',
-                                'name' => 'function (...) {}',
-                                'expression' => true,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag(
+                                'function (...) {}',
+                                'function ((A & B) | C | null $test) {}',
+                                true,
+                                false,
+                            ),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
         }
@@ -1672,18 +1114,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'ABC::{$name}',
-                                'name' => 'ABC::{...}',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('ABC::{...}', 'ABC::{$name}', false, false),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
         }
@@ -1705,25 +1141,13 @@ test(<<<EOF
                 'line' => 6,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => '"Setter called:"',
-                                'name' => '"..."',
-                                'expression' => false,
-                                'literal' => true,
-                                'new_without_parens' => false,
-                            ],
-                            [
-                                'path' => '$value',
-                                'name' => '$value',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('"..."', '"Setter called:"', false, true),
+                            new CallParameterBag('$value', '$value', false, false),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1743,18 +1167,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'new X($v1)->y',
-                                'name' => 'new X(...)->y',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('new X(...)->y', 'new X($v1)->y', false, false),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1765,18 +1183,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'new     X',
-                                'name' => 'new X',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => true,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('new X', 'new     X', false, false, true),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1787,18 +1199,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'new ("X")',
-                                'name' => 'new (...)',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => true,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('new (...)', 'new ("X")', false, false, true),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1809,18 +1215,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'new $x',
-                                'name' => 'new $x',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => true,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('new $x', 'new $x', false, false, true),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1831,18 +1231,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'new $x',
-                                'name' => 'new $x',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => true,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('new $x', 'new $x', false, false, true),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
         }
@@ -1855,18 +1249,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => '$x |> y(...)',
-                                'name' => '$x |> y(...)',
-                                'expression' => true,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('$x |> y(...)', '$x |> y(...)', true, false),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1877,18 +1265,12 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => '$x',
-                                'name' => '$x',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('$x', '$x', false, false),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1901,18 +1283,12 @@ test(<<<EOF
                 'line' => 5,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => '$x',
-                                'name' => '$x',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('$x', '$x', false, false),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1934,18 +1310,17 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => 'clone ($x, ["a" => "b"])',
-                                'name' => 'clone (...)',
-                                'expression' => false,
-                                'literal' => false,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag(
+                                'clone (...)',
+                                'clone ($x, ["a" => "b"])',
+                                false,
+                                false,
+                            ),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
         }
@@ -1958,25 +1333,13 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => '"a"',
-                                'name' => '"..."',
-                                'expression' => false,
-                                'literal' => true,
-                                'new_without_parens' => false,
-                            ],
-                            [
-                                'path' => '"b"',
-                                'name' => '"..."',
-                                'expression' => false,
-                                'literal' => true,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('"..."', '"a"', false, true),
+                            new CallParameterBag('"..."', '"b"', false, true),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
 
@@ -1987,25 +1350,13 @@ test(<<<EOF
                 'line' => 3,
                 'function' => 'test',
                 'result' => [
-                    [
-                        'modifiers' => [],
-                        'parameters' => [
-                            [
-                                'path' => '"a"',
-                                'name' => '"..."',
-                                'expression' => false,
-                                'literal' => true,
-                                'new_without_parens' => false,
-                            ],
-                            [
-                                'path' => '"b"',
-                                'name' => '"..."',
-                                'expression' => false,
-                                'literal' => true,
-                                'new_without_parens' => false,
-                            ],
+                    new CallBag(
+                        parameters: [
+                            new CallParameterBag('"..."', '"a"', false, true),
+                            new CallParameterBag('"..."', '"b"', false, true),
                         ],
-                    ],
+                        modifiers: [],
+                    ),
                 ],
             ];
         }

@@ -31,26 +31,17 @@ use InvalidArgumentException;
 use Kint\Parser\ConstructablePluginInterface;
 use Kint\Parser\Parser;
 use Kint\Parser\PluginInterface;
+use Kint\Renderer\CallInfoAwareRendererInterface;
 use Kint\Renderer\ConstructableRendererInterface;
 use Kint\Renderer\RendererInterface;
+use Kint\Renderer\StaticsAwareRendererInterface;
 use Kint\Renderer\TextRenderer;
 use Kint\Value\Context\BaseContext;
 use Kint\Value\Context\ContextInterface;
-use Kint\Value\TraceFrameValue;
 use Kint\Value\UninitializedValue;
 
 /**
- * @psalm-import-type CallParameter from CallFinder
- * @psalm-import-type TraceFrame from TraceFrameValue
- *
  * @psalm-type KintMode = array-key|bool
- * @psalm-type KintCallInfo = array{
- *   params: ?list<CallParameter>,
- *   modifiers: array,
- *   callee: ?TraceFrame,
- *   caller: ?TraceFrame,
- *   trace: TraceFrame[],
- * }
  *
  * @psalm-api
  *
@@ -201,7 +192,9 @@ class Kint implements FacadeInterface
 
     public function setStatesFromStatics(array $statics): void
     {
-        $this->renderer->setStatics($statics);
+        if ($this->renderer instanceof StaticsAwareRendererInterface) {
+            $this->renderer->setStatics($statics);
+        }
 
         $this->parser->setDepthLimit($statics['depth_limit'] ?? 0);
         $this->parser->clearPlugins();
@@ -234,15 +227,17 @@ class Kint implements FacadeInterface
         }
     }
 
-    public function setStatesFromCallInfo(array $info): void
+    public function setStatesFromCallInfo(CallInfoBag $info): void
     {
-        $this->renderer->setCallInfo($info);
+        if ($this->renderer instanceof CallInfoAwareRendererInterface) {
+            $this->renderer->setCallInfo($info);
+        }
 
-        if (isset($info['modifiers']) && \is_array($info['modifiers']) && \in_array('+', $info['modifiers'], true)) {
+        if ($info->hasModifier('+')) {
             $this->parser->setDepthLimit(0);
         }
 
-        $this->parser->setCallerClass($info['caller']['class'] ?? null);
+        $this->parser->setCallerClass($info->caller['class'] ?? null);
     }
 
     public function dumpAll(array $vars, array $base): string
@@ -360,7 +355,7 @@ class Kint implements FacadeInterface
     /**
      * Creates base contexts given parameter info.
      *
-     * @psalm-param list<CallParameter> $params
+     * @psalm-param list<CallParameterBag> $params
      *
      * @return BaseContext[] Base contexts for the arguments
      */
@@ -371,21 +366,18 @@ class Kint implements FacadeInterface
         for ($i = 0; $i < $argc; ++$i) {
             $param = $params[$i] ?? null;
 
-            if (!empty($param['literal'])) {
-                $name = 'literal';
-            } else {
-                $name = $param['name'] ?? '$'.$i;
-            }
+            if (null !== $param) {
+                $name = $param->literal ? 'literal' : $param->name;
 
-            if (isset($param['path'])) {
-                $access_path = $param['path'];
+                $access_path = $param->path;
 
-                if ($param['expression']) {
+                if ($param->composite) {
                     $access_path = '('.$access_path.')';
-                } elseif ($param['new_without_parens']) {
+                } elseif ($param->new_without_parens) {
                     $access_path .= '()';
                 }
             } else {
+                $name = '$'.$i;
                 $access_path = '$'.$i;
             }
 
@@ -407,10 +399,8 @@ class Kint implements FacadeInterface
      * @param array   $args    Arguments
      *
      * @psalm-param list<non-empty-array> $trace
-     *
-     * @psalm-return KintCallInfo Call info
      */
-    public static function getCallInfo(array $aliases, array $trace, array $args): array
+    public static function getCallInfo(array $aliases, array $trace, array $args): CallInfoBag
     {
         $found = false;
         $callee = null;
@@ -440,20 +430,12 @@ class Kint implements FacadeInterface
 
         $call = static::getSingleCall($callee ?: [], $args);
 
-        $ret = [
-            'params' => null,
-            'modifiers' => [],
-            'callee' => $callee,
-            'caller' => $caller,
-            'trace' => $miniTrace,
-        ];
-
-        if (null !== $call) {
-            $ret['params'] = $call['parameters'];
-            $ret['modifiers'] = $call['modifiers'];
-        }
-
-        return $ret;
+        return new CallInfoBag(
+            trace: $miniTrace,
+            caller: $caller,
+            callee: $callee,
+            call: $call,
+        );
     }
 
     /**
@@ -475,7 +457,7 @@ class Kint implements FacadeInterface
 
         $statics = static::getStatics();
 
-        if (\in_array('~', $call_info['modifiers'], true)) {
+        if ($call_info->hasModifier('~')) {
             $statics['enabled_mode'] = static::MODE_TEXT;
         }
 
@@ -484,7 +466,7 @@ class Kint implements FacadeInterface
             return 0;
         }
 
-        if (\in_array('-', $call_info['modifiers'], true)) {
+        if ($call_info->hasModifier('-')) {
             while (\ob_get_level()) {
                 \ob_end_clean();
             }
@@ -510,13 +492,13 @@ class Kint implements FacadeInterface
         $base->access_path = 'debug_backtrace()';
         $output = $kintstance->dumpAll([$trimmed_trace], [$base]);
 
-        if (static::$return || \in_array('@', $call_info['modifiers'], true)) {
+        if (static::$return || $call_info->hasModifier('@')) {
             return $output;
         }
 
         echo $output;
 
-        if (\in_array('-', $call_info['modifiers'], true)) {
+        if ($call_info->hasModifier('-')) {
             \flush(); // @codeCoverageIgnore
         }
 
@@ -540,7 +522,7 @@ class Kint implements FacadeInterface
 
         $statics = static::getStatics();
 
-        if (\in_array('~', $call_info['modifiers'], true)) {
+        if ($call_info->hasModifier('~')) {
             $statics['enabled_mode'] = static::MODE_TEXT;
         }
 
@@ -549,7 +531,7 @@ class Kint implements FacadeInterface
             return 0;
         }
 
-        if (\in_array('-', $call_info['modifiers'], true)) {
+        if ($call_info->hasModifier('-')) {
             while (\ob_get_level()) {
                 \ob_end_clean();
             }
@@ -558,16 +540,16 @@ class Kint implements FacadeInterface
         $kintstance->setStatesFromStatics($statics);
         $kintstance->setStatesFromCallInfo($call_info);
 
-        $bases = static::getBasesFromParamInfo($call_info['params'] ?? [], \count($args));
+        $bases = static::getBasesFromParamInfo($call_info->call->parameters ?? [], \count($args));
         $output = $kintstance->dumpAll(\array_values($args), $bases);
 
-        if (static::$return || \in_array('@', $call_info['modifiers'], true)) {
+        if (static::$return || $call_info->hasModifier('@')) {
             return $output;
         }
 
         echo $output;
 
-        if (\in_array('-', $call_info['modifiers'], true)) {
+        if ($call_info->hasModifier('-')) {
             \flush(); // @codeCoverageIgnore
         }
 
@@ -579,10 +561,8 @@ class Kint implements FacadeInterface
      *
      * @param array $frame The stack trace frame in question
      * @param array $args  The arguments
-     *
-     * @return ?array params and modifiers, or null if a specific call could not be determined
      */
-    protected static function getSingleCall(array $frame, array $args): ?array
+    protected static function getSingleCall(array $frame, array $args): ?CallBag
     {
         if (
             !isset($frame['file'], $frame['line'], $frame['function']) ||
@@ -606,46 +586,47 @@ class Kint implements FacadeInterface
 
         foreach ($calls as $call) {
             $is_unpack = false;
+            $params = $call->parameters;
 
             // Handle argument unpacking as a last resort
-            foreach ($call['parameters'] as $i => &$param) {
-                if (0 === \strpos($param['name'], '...')) {
+            foreach ($params as $i => $param) {
+                if (0 === \strpos($param->name, '...')) {
                     $is_unpack = true;
 
                     // If we're on the last param
-                    if ($i < $argc && $i === \count($call['parameters']) - 1) {
-                        unset($call['parameters'][$i]);
+                    if ($i < $argc && $i === \count($params) - 1) {
+                        unset($params[$i]);
 
                         if (Utils::isAssoc($args)) {
                             // Associated unpacked arrays can be accessed by key
                             $keys = \array_slice(\array_keys($args), $i);
 
                             foreach ($keys as $key) {
-                                $call['parameters'][] = [
-                                    'name' => \substr($param['name'], 3).'['.\var_export($key, true).']',
-                                    'path' => \substr($param['path'], 3).'['.\var_export($key, true).']',
-                                    'expression' => false,
-                                    'literal' => false,
-                                    'new_without_parens' => false,
-                                ];
+                                $params[] = new CallParameterBag(
+                                    name: \substr($param->name, 3).'['.\var_export($key, true).']',
+                                    path: \substr($param->path, 3).'['.\var_export($key, true).']',
+                                    composite: false,
+                                    literal: false,
+                                    unpacked: true,
+                                );
                             }
                         } else {
                             // Numeric unpacked arrays have their order blown away like a pass
                             // through array_values so we can't access them directly at all
                             for ($j = 0; $j + $i < $argc; ++$j) {
-                                $call['parameters'][] = [
-                                    'name' => 'array_values('.\substr($param['name'], 3).')['.$j.']',
-                                    'path' => 'array_values('.\substr($param['path'], 3).')['.$j.']',
-                                    'expression' => false,
-                                    'literal' => false,
-                                    'new_without_parens' => false,
-                                ];
+                                $params[] = new CallParameterBag(
+                                    name: 'array_values('.\substr($param->name, 3).')['.$j.']',
+                                    path: 'array_values('.\substr($param->path, 3).')['.$j.']',
+                                    composite: false,
+                                    literal: false,
+                                    unpacked: true,
+                                );
                             }
                         }
 
-                        $call['parameters'] = \array_values($call['parameters']);
+                        $params = \array_values($params);
                     } else {
-                        $call['parameters'] = \array_slice($call['parameters'], 0, $i);
+                        $params = \array_slice($params, 0, $i);
                     }
 
                     break;
@@ -656,14 +637,17 @@ class Kint implements FacadeInterface
                 }
             }
 
-            if ($is_unpack || \count($call['parameters']) === $argc) {
-                if (null === $return) {
-                    $return = $call;
-                } else {
+            if ($is_unpack || \count($params) === $argc) {
+                if ($return) {
                     // If we have multiple calls on the same line with the same amount of arguments,
                     // we can't be sure which it is so just return null and let them figure it out
                     return null;
                 }
+
+                $return = new CallBag(
+                    parameters: $params,
+                    modifiers: $call->getModifiers(),
+                );
             }
         }
 

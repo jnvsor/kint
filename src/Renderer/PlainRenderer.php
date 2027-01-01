@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace Kint\Renderer;
 
+use Kint\CallInfoBag;
 use Kint\Utils;
 use Kint\Value\AbstractValue;
 
@@ -63,11 +64,11 @@ class PlainRenderer extends TextRenderer
         $this->setForcePreRender(self::$always_pre_render);
     }
 
-    public function setCallInfo(array $info): void
+    public function setCallInfo(?CallInfoBag $info): void
     {
         parent::setCallInfo($info);
 
-        if (\in_array('@', $info['modifiers'], true)) {
+        if ($this->call_info?->hasModifier('@')) {
             $this->setForcePreRender(true);
         }
     }

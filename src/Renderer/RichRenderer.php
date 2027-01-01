@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace Kint\Renderer;
 
+use Kint\CallInfoBag;
 use Kint\Renderer\Rich\TabPluginInterface;
 use Kint\Renderer\Rich\ValuePluginInterface;
 use Kint\Utils;
@@ -141,16 +142,16 @@ class RichRenderer extends AbstractRenderer
         $this->force_pre_render = self::$always_pre_render;
     }
 
-    public function setCallInfo(array $info): void
+    public function setCallInfo(?CallInfoBag $info): void
     {
         parent::setCallInfo($info);
 
-        if (\in_array('!', $info['modifiers'], true)) {
+        if ($this->call_info?->hasModifier('!')) {
             $this->expand = true;
             $this->use_folder = false;
         }
 
-        if (\in_array('@', $info['modifiers'], true)) {
+        if ($this->call_info?->hasModifier('@')) {
             $this->force_pre_render = true;
         }
     }
@@ -423,15 +424,17 @@ class RichRenderer extends AbstractRenderer
             $output .= '<span class="kint-folder-trigger" title="Move to folder">&mapstodown;</span>';
         }
 
-        if (!empty($this->trace) && \count($this->trace) > 1) {
+        $trace = $this->call_info->trace ?? [];
+
+        if (\count($trace) > 1) {
             $output .= '<nav></nav>';
         }
 
         $output .= $this->calledFrom();
 
-        if (!empty($this->trace) && \count($this->trace) > 1) {
+        if (\count($trace) > 1) {
             $output .= '<ol>';
-            foreach ($this->trace as $index => $step) {
+            foreach ($trace as $index => $step) {
                 if (!$index) {
                     continue;
                 }
@@ -500,29 +503,30 @@ class RichRenderer extends AbstractRenderer
     protected function calledFrom(): string
     {
         $output = '';
+        $callee = $this->call_info?->callee;
 
-        if (isset($this->callee['file'])) {
+        if (isset($callee['file'], $callee['line'])) {
             $output .= ' '.$this->ideLink(
-                $this->callee['file'],
-                $this->callee['line']
+                $callee['file'],
+                $callee['line']
             );
         }
 
         if (
-            isset($this->callee['function']) &&
+            isset($callee['function']) &&
             (
-                !empty($this->callee['class']) ||
+                !empty($callee['class']) ||
                 !\in_array(
-                    $this->callee['function'],
+                    $callee['function'],
                     ['include', 'include_once', 'require', 'require_once'],
                     true
                 )
             )
         ) {
             $output .= ' [';
-            $output .= $this->callee['class'] ?? '';
-            $output .= $this->callee['type'] ?? '';
-            $output .= $this->callee['function'].'()]';
+            $output .= $callee['class'] ?? '';
+            $output .= $callee['type'] ?? '';
+            $output .= $callee['function'].'()]';
         }
 
         if ('' !== $output) {

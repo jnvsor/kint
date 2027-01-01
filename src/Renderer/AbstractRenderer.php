@@ -27,7 +27,13 @@ declare(strict_types=1);
 
 namespace Kint\Renderer;
 
-abstract class AbstractRenderer implements ConstructableRendererInterface
+use Kint\CallInfoBag;
+use Kint\Value\TraceFrameValue;
+
+/**
+ * @psalm-import-type TraceFrame from TraceFrameValue
+ */
+abstract class AbstractRenderer implements ConstructableRendererInterface, StaticsAwareRendererInterface, CallInfoAwareRendererInterface
 {
     public static ?string $js_nonce = null;
     public static ?string $css_nonce = null;
@@ -36,10 +42,10 @@ abstract class AbstractRenderer implements ConstructableRendererInterface
     public static ?string $file_link_format = null;
 
     protected bool $show_trace = true;
-    protected ?array $callee = null;
-    protected array $trace = [];
 
     protected bool $render_spl_ids = true;
+
+    protected ?CallInfoBag $call_info = null;
 
     public function __construct()
     {
@@ -50,10 +56,9 @@ abstract class AbstractRenderer implements ConstructableRendererInterface
         return $this->render_spl_ids;
     }
 
-    public function setCallInfo(array $info): void
+    public function setCallInfo(?CallInfoBag $info): void
     {
-        $this->callee = $info['callee'] ?? null;
-        $this->trace = $info['trace'] ?? [];
+        $this->call_info = $info;
     }
 
     public function setStatics(array $statics): void

@@ -32,13 +32,6 @@ use LogicException;
 /**
  * @psalm-type PhpTokenArray = array{int, string, int}
  * @psalm-type PhpToken = string|PhpTokenArray
- * @psalm-type CallParameter = array{
- *   name: string,
- *   path: string,
- *   expression: bool,
- *   literal: bool,
- *   new_without_parens: bool,
- * }
  */
 class CallFinder
 {
@@ -158,7 +151,7 @@ class CallFinder
     /**
      * @psalm-param callable-string|(callable-array&list{class-string, non-empty-string}) $function
      *
-     * @psalm-return list<array{parameters: list<CallParameter>, modifiers: list<PhpToken>}>
+     * @psalm-return list<CallBag>
      */
     public static function getFunctionCalls(string $source, int $line, string|array $function): array
     {
@@ -443,7 +436,7 @@ class CallFinder
             foreach ($params as $param) {
                 $name = self::tokensFormatted($param['short']);
                 $path = self::tokensToString(self::tokensTrim($param['full']));
-                $expression = false;
+                $composite = false;
                 $literal = false;
                 $new_without_parens = false;
 
@@ -457,13 +450,13 @@ class CallFinder
                     }
 
                     if (self::tokenIsOperator($token)) {
-                        $expression = true;
+                        $composite = true;
                         break;
                     }
                 }
 
-                if (!$expression && T_START_HEREDOC === $name[0][0]) {
-                    $expression = true;
+                if (!$composite && T_START_HEREDOC === $name[0][0]) {
+                    $composite = true;
                     $literal = true;
                 }
 
@@ -472,7 +465,7 @@ class CallFinder
                 //
                 // > PHP interprets the first expression after new as a class name
                 // per https://wiki.php.net/rfc/new_without_parentheses
-                if (KINT_PHP84 && !$expression && T_NEW === $name[0][0]) {
+                if (KINT_PHP84 && !$composite && T_NEW === $name[0][0]) {
                     $had_name_token = false;
                     $new_without_parens = true;
 
@@ -499,7 +492,7 @@ class CallFinder
                     }
                 }
 
-                if (!$expression && 1 === \count($name)) {
+                if (!$composite && 1 === \count($name)) {
                     $literal = match ($name[0][0]) {
                         T_CONSTANT_ENCAPSED_STRING,
                         T_LNUMBER,
@@ -515,7 +508,7 @@ class CallFinder
                 } else {
                     $name = self::tokensToString($name);
 
-                    if (!$expression) {
+                    if (!$composite) {
                         switch (\strtolower($name)) {
                             case 'array()':
                             case '[]':
@@ -525,13 +518,13 @@ class CallFinder
                     }
                 }
 
-                $formatted_parameters[] = [
-                    'name' => $name,
-                    'path' => $path,
-                    'expression' => $expression,
-                    'literal' => $literal,
-                    'new_without_parens' => $new_without_parens,
-                ];
+                $formatted_parameters[] = new CallParameterBag(
+                    name: $name,
+                    path: $path,
+                    composite: $composite,
+                    literal: $literal,
+                    new_without_parens: $new_without_parens,
+                );
 
                 // Skip callable assignment
                 if ('...' === $path || '?' === $path) {
@@ -559,7 +552,12 @@ class CallFinder
                 }
 
                 if (isset($modifiers[$tokens[$index][0]])) {
-                    $mods[] = $tokens[$index];
+                    /**
+                     * @psalm-var '!'|'+'|'-'|'@'|'~' $mod
+                     * Psalm #19278
+                     */
+                    $mod = $tokens[$index][0];
+                    $mods[] = $mod;
                     --$index;
                     continue;
                 }
@@ -567,10 +565,10 @@ class CallFinder
                 break;
             }
 
-            $function_calls[] = [
-                'parameters' => $formatted_parameters,
-                'modifiers' => $mods,
-            ];
+            $function_calls[] = new CallBag(
+                parameters: $formatted_parameters,
+                modifiers: $mods,
+            );
         }
 
         return $function_calls;
