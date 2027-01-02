@@ -363,7 +363,7 @@ class CallFinder
 
                     if (1 === $depth) {
                         if (null === $quote) {
-                            throw new LogicException('T_END_HEREDOC cannot come after T_START_HEREDOC');
+                            throw new LogicException('T_END_HEREDOC cannot come after T_START_HEREDOC'); // @codeCoverageIgnore
                         }
 
                         if ($realtokens) {

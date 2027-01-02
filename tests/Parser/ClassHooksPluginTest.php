@@ -55,6 +55,7 @@ class ClassHooksPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassHooksPlugin::parseComplete
+     * @covers \Kint\Parser\ClassHooksPlugin::parseInstanceValue
      */
     public function testParse()
     {
@@ -158,6 +159,7 @@ class ClassHooksPluginTest extends KintTestCase
 
     /**
      * @covers \Kint\Parser\ClassHooksPlugin::parseComplete
+     * @covers \Kint\Parser\ClassHooksPlugin::parseInstanceValue
      */
     public function testBadParse()
     {

@@ -266,7 +266,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         }
 
         if (!\is_object($value)) {
-            throw new LogicException("DomPlugin can't handle Node properties that are neither scalar nor object.");
+            throw new LogicException("DomPlugin can't handle Node properties that are neither scalar nor object."); // @codeCoverageIgnore
         }
 
         if (isset(self::$blacklist[$prop])) {
@@ -494,7 +494,7 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
         }
 
         if (!\count($known_properties)) {
-            throw new LogicException('DomPlugin found a Node or DOMNode without even a nodeValue');
+            throw new LogicException('DomPlugin found a Node or DOMNode without even a nodeValue'); // @codeCoverageIgnore
         }
 
         return $known_properties;
