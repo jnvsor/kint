@@ -184,4 +184,64 @@ class ClassHooksPluginTest extends KintTestCase
         $out = $chp->parseComplete($v, $o, Parser::TRIGGER_SUCCESS);
         $this->assertSame($o, $out);
     }
+
+    /**
+     * @covers \Kint\Parser\ClassHooksPlugin::parseInstanceValue
+     */
+    public function testParseInstanceValue()
+    {
+        if (!KINT_PHP84) {
+            $this->markTestSkipped('Not testing ClassHooksPlugin below PHP 8.4');
+        }
+
+        $p = new Parser(5);
+
+        $b = new BaseContext('$v');
+        $b->access_path = '$v';
+        $v = new Php84ChildTestClass();
+
+        $o = $p->parse($v, clone $b);
+        $o2 = $p->parse($v, clone $b);
+        $o3 = $p->parse($v, clone $b);
+
+        $plugin = new ClassHooksPlugin($p);
+        $p->addPlugin($plugin);
+
+        $this->assertEquals($o, $o2);
+        $o2 = $plugin->parseInstanceValue($o2);
+        $this->assertNotEquals($o, $o2);
+
+        $this->assertEquals($o, $o3);
+        $o3 = $plugin->parseInstanceValue($o3, true);
+        $this->assertNotEquals($o, $o3);
+        $this->assertNotEquals($o2, $o3);
+
+        foreach ($o->getChildren() as $prop) {
+            $this->assertNull($prop->getRepresentation('propertyhooks'));
+        }
+
+        $props = [];
+        foreach ($o2->getChildren() as $prop) {
+            $props[$prop->getContext()->getName()] = $prop->getRepresentation('propertyhooks') ?? null;
+        }
+
+        $this->assertNull($props['a']);
+        $this->assertNull($props['b']);
+        $this->assertNotNull($props['c']);
+        $this->assertNull($props['d']);
+        $this->assertNull($props['e']);
+        $this->assertNull($props['f']);
+
+        $props = [];
+        foreach ($o3->getChildren() as $prop) {
+            $props[$prop->getContext()->getName()] = $prop->getRepresentation('propertyhooks') ?? null;
+        }
+
+        $this->assertNotNull($props['a']);
+        $this->assertNotNull($props['b']);
+        $this->assertNotNull($props['c']);
+        $this->assertNotNull($props['d']);
+        $this->assertNotNull($props['e']);
+        $this->assertNotNull($props['f']);
+    }
 }

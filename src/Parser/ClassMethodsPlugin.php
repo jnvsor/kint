@@ -78,7 +78,7 @@ class ClassMethodsPlugin extends AbstractPlugin implements PluginCompleteInterfa
             return $v;
         }
 
-        return $this->parseInstanceValue($v);
+        return $this->parseInstanceValue($v, self::$show_access_path, self::$show_constructor_path);
     }
 
     /**
@@ -88,13 +88,16 @@ class ClassMethodsPlugin extends AbstractPlugin implements PluginCompleteInterfa
      *
      * @psalm-return T
      */
-    public function parseInstanceValue(InstanceValue $v): InstanceValue
-    {
+    public function parseInstanceValue(
+        InstanceValue $v,
+        bool $show_access_path = true,
+        bool $show_constructor_path = false,
+    ): InstanceValue {
         $class = $v->getClassName();
         $scope = $this->getParser()->getCallerClass();
 
         if ($contents = $this->getCachedMethods($class)) {
-            if (self::$show_access_path) {
+            if ($show_access_path) {
                 if (null !== $v->getContext()->getAccessPath()) {
                     // If we have an access path we can generate them for the children
                     foreach ($contents as $key => $val) {
@@ -104,7 +107,7 @@ class ClassMethodsPlugin extends AbstractPlugin implements PluginCompleteInterfa
                             $contents[$key] = $val;
                         }
                     }
-                } elseif (self::$show_constructor_path && isset($contents['__construct'])) {
+                } elseif ($show_constructor_path && isset($contents['__construct'])) {
                     // __construct is the only exception: The only non-static method
                     // that can be called without access to the parent instance.
                     // Technically I guess it really is a static method but so long

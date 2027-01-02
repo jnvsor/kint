@@ -74,7 +74,7 @@ class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
             return $v;
         }
 
-        return $this->parseInstanceValue($v);
+        return $this->parseInstanceValue($v, self::$verbose);
     }
 
     /**
@@ -84,7 +84,7 @@ class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
      *
      * @psalm-return T
      */
-    public function parseInstanceValue(InstanceValue $v): InstanceValue
+    public function parseInstanceValue(InstanceValue $v, bool $verbose = false): InstanceValue
     {
         $props = $v->getRepresentation('properties');
 
@@ -111,7 +111,7 @@ class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
                 $hooks = $ref->getHooks();
 
                 foreach ($hooks as $hook) {
-                    if (!self::$verbose && false === $hook->getDocComment()) {
+                    if (!$verbose && false === $hook->getDocComment()) {
                         continue;
                     }
 
@@ -129,12 +129,12 @@ class ClassHooksPlugin extends AbstractPlugin implements PluginCompleteInterface
 
                 $this->cache[$cowner][$cname] ??= [];
 
-                if (self::$verbose) {
+                if ($verbose) {
                     $this->cache_verbose[$cowner][$cname] ??= [];
                 }
             }
 
-            $cache = self::$verbose ? $this->cache_verbose : $this->cache;
+            $cache = $verbose ? $this->cache_verbose : $this->cache;
             $cache = $cache[$cowner][$cname] ?? [];
 
             if (\count($cache)) {

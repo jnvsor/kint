@@ -107,7 +107,7 @@ class SimpleXMLElementPlugin extends AbstractPlugin implements PluginBeginInterf
         $x = new SimpleXMLElementValue($c, $var, $children, \strlen($toString) ? $toString : null);
 
         if (self::$verbose) {
-            $x = $this->methods_plugin->parseInstanceValue($x);
+            $x = $this->methods_plugin->parseInstanceValue($x, true);
         }
 
         if ($attributes) {

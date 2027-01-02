@@ -92,9 +92,13 @@ class ClassStringsPlugin extends AbstractPlugin implements PluginCompleteInterfa
         $fakeV = new InstanceValue($fakeC, $r->getName(), -1);
 
         if (Parser::TRIGGER_NONE !== $this->hooks_plugin->getTriggers()) {
-            $fakeV = $this->hooks_plugin->parseInstanceValue($fakeV);
+            $fakeV = $this->hooks_plugin->parseInstanceValue($fakeV, ClassHooksPlugin::$verbose);
         }
-        $fakeV = $this->methods_plugin->parseInstanceValue($fakeV);
+        $fakeV = $this->methods_plugin->parseInstanceValue(
+            $fakeV,
+            ClassMethodsPlugin::$show_access_path,
+            ClassMethodsPlugin::$show_constructor_path,
+        );
         $fakeV = $this->statics_plugin->parseInstanceValue($fakeV);
 
         foreach (['methods', 'static_methods', 'statics', 'constants'] as $rep) {

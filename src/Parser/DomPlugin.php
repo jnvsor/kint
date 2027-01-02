@@ -326,9 +326,9 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
 
         if (self::$verbose) {
             if (Parser::TRIGGER_NONE !== $this->hooks_plugin->getTriggers()) {
-                $v = $this->hooks_plugin->parseInstanceValue($v);
+                $v = $this->hooks_plugin->parseInstanceValue($v, ClassHooksPlugin::$verbose);
             }
-            $v = $this->methods_plugin->parseInstanceValue($v);
+            $v = $this->methods_plugin->parseInstanceValue($v, true);
             $v = $this->statics_plugin->parseInstanceValue($v);
         }
 
@@ -441,9 +441,9 @@ class DomPlugin extends AbstractPlugin implements PluginBeginInterface
             $v->addRepresentation(new ContainerRepresentation('Properties', $properties));
 
             if (Parser::TRIGGER_NONE !== $this->hooks_plugin->getTriggers()) {
-                $v = $this->hooks_plugin->parseInstanceValue($v);
+                $v = $this->hooks_plugin->parseInstanceValue($v, ClassHooksPlugin::$verbose);
             }
-            $v = $this->methods_plugin->parseInstanceValue($v);
+            $v = $this->methods_plugin->parseInstanceValue($v, true);
             $v = $this->statics_plugin->parseInstanceValue($v);
         }
 
